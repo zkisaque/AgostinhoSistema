@@ -639,7 +639,7 @@
     document.getElementById("packQtyLabel5").firstChild.textContent="Metros";
     document.getElementById("packPriceLabel5").firstChild.textContent="Preço por metro (R$)";
     document.getElementById("packUse4").value="no";
-    document.getElementById("driverMealCost").value="1";
+    document.getElementById("driverMealCost").value="0";
     document.getElementById("tollCost").value="0";
     document.getElementById("freightCost").value="0";
     document.getElementById("otherCost").value="0";
