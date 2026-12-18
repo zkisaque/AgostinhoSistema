@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d35">
+  <meta name="description" content="Painel interno de gestão da Agostinho Transportes.">
+  <title>Agostinho Sistema</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#inicio" aria-label="Agostinho Sistema - início">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M4 12h21v17H4zM25 18h7l5 6v5H25z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="11" cy="31" r="3" fill="currentColor"/><circle cx="31" cy="31" r="3" fill="currentColor"/><path d="M9 18h11M9 23h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <span class="brand-copy"><strong>AGOSTINHO</strong><small>SISTEMA DE GESTÃO</small></span>
+      </a>
+
+      <div class="nav-label">MENU PRINCIPAL</div>
+      <nav class="main-nav" aria-label="Menu principal">
+        <button class="nav-link active" data-page="inicio"><span class="nav-icon">▦</span><span>Visão geral</span></button>
+        <button class="nav-link" data-page="clientes"><span class="nav-icon">♙</span><span>Clientes</span><span class="nav-soon">EM BREVE</span></button>
+        <button class="nav-link" data-page="orcamentos"><span class="nav-icon">▤</span><span>Orçamentos</span><span class="nav-soon">EM BREVE</span></button>
+        <button class="nav-link" data-page="calculadora"><span class="nav-icon">＋</span><span>Calculadora</span><span class="nav-soon">EM BREVE</span></button>
+        <button class="nav-link" data-page="carga"><span class="nav-icon">▰</span><span>Cubagem e carga</span><span class="nav-soon">EM BREVE</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-icon">✦</span><div><strong>Feito para facilitar</strong><p>Organização e praticidade na rotina da empresa.</p></div></div>
+        <button class="nav-link settings-link" data-page="configuracoes"><span class="nav-icon">⚙</span><span>Configurações</span></button>
+        <div class="user-mini"><span class="avatar">AT</span><span><strong>Agostinho Transportes</strong><small>Painel administrativo</small></span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu" aria-expanded="false">☰</button>
+        <div class="breadcrumb"><span>Agostinho Sistema</span><b>/</b><strong id="breadcrumbCurrent">Visão geral</strong></div>
+        <div class="topbar-right"><span class="status-dot"></span><span class="status-text">Ambiente inicial</span><span class="top-avatar">AT</span></div>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-inicio">
+          <div class="welcome-row">
+            <div><div class="eyebrow">PAINEL ADMINISTRATIVO</div><h1>Visão geral</h1><p class="page-subtitle">Bem-vindo ao espaço de gestão da Agostinho Transportes.</p></div>
+            <div class="today-chip"><span>◷</span><span id="todayLabel">Seu painel de trabalho</span></div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="hero-content"><span class="hero-kicker">AGOSTINHO TRANSPORTES</span><h2>Organizando cada mudança,<br><em>do início ao destino.</em></h2><p>Um só lugar para acompanhar clientes, preparar orçamentos e planejar operações.</p><button class="primary-button" data-go="orcamentos">Conhecer orçamentos <span>→</span></button></div>
+            <div class="hero-art" aria-hidden="true"><div class="art-circle"></div><svg viewBox="0 0 300 190"><path d="M20 132h160V49h-160z" fill="#f4f7fb" opacity=".13"/><path d="M180 83h55l39 43v35H180z" fill="#f4f7fb" opacity=".2"/><path d="M194 94h34l25 29h-59z" fill="#f4f7fb" opacity=".55"/><path d="M20 132h160V49h-160zM180 83h55l39 43v35H180z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="66" cy="165" r="17" fill="#f49a35" stroke="#fff" stroke-width="5"/><circle cx="222" cy="165" r="17" fill="#f49a35" stroke="#fff" stroke-width="5"/><path d="M45 78h95M45 96h70" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></svg></div>
+          </div>
+
+          <div class="section-heading"><div><h2>Acesso rápido</h2><p>Atalhos para as principais áreas do sistema.</p></div></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-go="clientes"><span class="quick-icon orange">♙</span><span class="quick-text"><strong>Clientes</strong><small>Cadastro e consulta</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-go="orcamentos"><span class="quick-icon blue">▤</span><span class="quick-text"><strong>Orçamentos</strong><small>Preparação e histórico</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-go="calculadora"><span class="quick-icon purple">＋</span><span class="quick-text"><strong>Calculadora</strong><small>Composição de valores</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-go="carga"><span class="quick-icon green">▰</span><span class="quick-text"><strong>Cubagem e carga</strong><small>Planejamento operacional</small></span><span class="quick-arrow">↗</span></button>
+          </div>
+
+          <div class="bottom-grid">
+            <div class="panel-card"><div class="panel-title"><div><h3>Estrutura do sistema</h3><p>Etapas de desenvolvimento</p></div><span class="tiny-tag">INICIAL</span></div><div class="progress-list"><div class="progress-item"><span class="progress-check">✓</span><div><strong>Identidade visual e painel</strong><small>Estrutura inicial da interface</small></div><span class="progress-state done">Concluído</span></div><div class="progress-item"><span class="progress-empty"></span><div><strong>Cadastro de clientes</strong><small>Formulários e histórico</small></div><span class="progress-state">Próxima etapa</span></div><div class="progress-item"><span class="progress-empty"></span><div><strong>Orçamentos e cálculos</strong><small>Regras configuráveis</small></div><span class="progress-state">Planejado</span></div><div class="progress-item"><span class="progress-empty"></span><div><strong>Planejamento de carga</strong><small>Cubagem e capacidade do veículo</small></div><span class="progress-state">Planejado</span></div></div></div>
+            <div class="panel-card side-info"><div class="info-icon">i</div><h3>Uma etapa de cada vez</h3><p>Esta é a primeira versão da interface. Os módulos serão construídos e testados aos poucos, antes de receber dados reais da empresa.</p><div class="info-foot"><span class="status-dot"></span> Projeto em desenvolvimento</div></div>
+          </div>
+          <footer class="footer">© <span id="yearLabel"></span> Agostinho Transportes <span>•</span> Sistema interno</footer>
+        </section>
+
+        <section class="page placeholder-page" id="page-clientes"><div class="eyebrow">GESTÃO</div><div class="placeholder-icon">♙</div><h1>Clientes</h1><p class="page-subtitle">Aqui ficará o cadastro e a consulta dos clientes da empresa.</p><div class="coming-card"><span class="coming-pill">PRÓXIMA ETAPA</span><h3>Cadastro de clientes</h3><p>Vamos preparar os campos, a pesquisa e o histórico de atendimentos antes de armazenar qualquer dado real.</p><button class="secondary-button" data-go="inicio">Voltar à visão geral</button></div></section>
+        <section class="page placeholder-page" id="page-orcamentos"><div class="eyebrow">COMERCIAL</div><div class="placeholder-icon">▤</div><h1>Orçamentos</h1><p class="page-subtitle">Área para preparar, revisar e acompanhar propostas de mudança.</p><div class="coming-card"><span class="coming-pill">PLANEJADO</span><h3>Orçamentos organizados</h3><p>Esta área receberá o fluxo de orçamento e, futuramente, a geração de PDF com o modelo da empresa.</p><button class="secondary-button" data-go="inicio">Voltar à visão geral</button></div></section>
+        <section class="page placeholder-page" id="page-calculadora"><div class="eyebrow">FINANCEIRO</div><div class="placeholder-icon">＋</div><h1>Calculadora</h1><p class="page-subtitle">Área de composição e conferência dos valores de cada mudança.</p><div class="coming-card"><span class="coming-pill">PLANEJADO</span><h3>Valores sob controle</h3><p>Os parâmetros serão editáveis e os cálculos seguirão regras definidas e aprovadas pela empresa.</p><button class="secondary-button" data-go="inicio">Voltar à visão geral</button></div></section>
+        <section class="page placeholder-page" id="page-carga"><div class="eyebrow">OPERAÇÃO</div><div class="placeholder-icon">▰</div><h1>Cubagem e carga</h1><p class="page-subtitle">Área para organizar os itens e apoiar o planejamento do transporte.</p><div class="coming-card"><span class="coming-pill">PLANEJADO</span><h3>Planejamento da mudança</h3><p>Vamos considerar dimensões, volume, acomodação e capacidade do veículo para apoiar a avaliação operacional.</p><button class="secondary-button" data-go="inicio">Voltar à visão geral</button></div></section>
+        <section class="page placeholder-page" id="page-configuracoes"><div class="eyebrow">SISTEMA</div><div class="placeholder-icon">⚙</div><h1>Configurações</h1><p class="page-subtitle">Preferências e parâmetros gerais do sistema.</p><div class="coming-card"><span class="coming-pill">PLANEJADO</span><h3>Configurações da empresa</h3><p>Esta área permitirá ajustar parâmetros administrativos sem precisar editar o código.</p><button class="secondary-button" data-go="inicio">Voltar à visão geral</button></div></section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
