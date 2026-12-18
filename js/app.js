@@ -561,6 +561,7 @@
     const organizers=boxes*0.025;
     const utensilDays=(boxes/3.33)/9;
     const furnitureDays=(s25Volume/1.25)/9;
+    const helperCostReference=s25Volume*10;
     const materials={mantas:i1Volume*2,bubble:i1Volume*10+(((40/100)*boxes)*2.5),stretchKg:i1Volume*0.3,tapeMeters:i1Volume*100+(boxes*10),cardboard:i1Volume*4,boxes,manilhaKg:((40/100)*boxes)*0.25};
     if(applyToFields){
       document.getElementById("helperCountQuote").value=moveHelpers;
@@ -579,9 +580,9 @@
       document.getElementById("packQty5").step="0.01";document.getElementById("packQty5").value=materials.tapeMeters;
       document.getElementById("extraPackQty6").value=materials.cardboard;
     }
-    document.getElementById("packingHelpersHint").textContent="Tempo de embalagem: caixas "+utensilDays.toFixed(3)+" dia(s); móveis "+furnitureDays.toFixed(3)+" dia(s).";
+    document.getElementById("packingHelpersHint").textContent="Tempo de embalagem: caixas "+utensilDays.toFixed(3)+" dia(s); móveis "+furnitureDays.toFixed(3)+" dia(s). Referência M75: "+helperCostReference.toFixed(2)+" (S25 × 10).";
     document.getElementById("organizerEstimateHint").textContent=boxes+" caixa(s) (linhas 43 e 44); fórmula: M15 × 0,025 = "+organizers+" organizer(s).";
-    return {boxes,i1_volume_m3:i1Volume,s25_volume_m3:s25Volume,move_helpers:moveHelpers,organizers,utensil_packing_days:utensilDays,furniture_packing_days:furnitureDays,materials};
+    return {boxes,i1_volume_m3:i1Volume,s25_volume_m3:s25Volume,move_helpers:moveHelpers,organizers,utensil_packing_days:utensilDays,furniture_packing_days:furnitureDays,helper_cost_reference:helperCostReference,materials};
   }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
