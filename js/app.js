@@ -391,6 +391,7 @@
     const enteredBoxes=number(document.getElementById("packingBoxCount").value);
     const boxesInCatalog=quoteItemsDraft.filter(item=>/caixa|\bcx\b/i.test(item.description)).reduce((sum,item)=>sum+number(item.quantity),0);
     const boxes=enteredBoxes>0?enteredBoxes:(boxesInCatalog>0?boxesInCatalog:familyMembers*40);
+    const totalItemsVolume=quoteItemsDraft.reduce((sum,item)=>sum+number(item.quantity)*number(item.unit_volume_m3),0);
     const furnitureVolume=quoteItemsDraft.filter(item=>!/caixa|\bcx\b/i.test(item.description)).reduce((sum,item)=>sum+number(item.quantity)*number(item.unit_volume_m3),0);
     const distance=number(document.getElementById("carryDistance").value)||5;
     const distanceIndex=Math.max(0,distanceSteps.indexOf(distance));
@@ -408,7 +409,7 @@
       moveNote="Tabela por soma dos andares ("+floors+") e distância de carregamento.";
     }
     const utensilHelpers=boxes>0?Math.ceil((boxes/3.33)/9):0;
-    const furnitureHelpers=furnitureVolume>0?Math.ceil((furnitureVolume/1.25)/9):0;
+    const furnitureHelpers=totalItemsVolume>0?Math.ceil((totalItemsVolume/1.25)/9):0;
     // Fórmulas da planilha: I1 = cubagem sem caixas; M10:M16 = materiais.
     const materials={
       mantas:furnitureVolume*2,
@@ -432,7 +433,7 @@
       "<span><b>Papel-manilha:</b> "+fmt(materials.manilhaKg)+" kg</span>"+
       "<span><b>Caixas:</b> "+fmt(materials.boxes,0)+"</span>"+
       "<span><b>Mantas:</b> "+fmt(materials.mantas)+" (referência; escolha Sim/Não manualmente)</span>";
-    return {family_members:familyMembers,boxes,distance_m:distance,reference_type:reference,furniture_volume_m3:furnitureVolume,move_helpers:moveHelpers,utensil_packing_helpers:utensilHelpers,furniture_packing_helpers:furnitureHelpers,materials};
+    return {family_members:familyMembers,boxes,distance_m:distance,reference_type:reference,furniture_volume_m3:furnitureVolume,total_items_volume_m3:totalItemsVolume,move_helpers:moveHelpers,utensil_packing_helpers:utensilHelpers,furniture_packing_helpers:furnitureHelpers,materials};
   }
   ["packingFamilyMembers","packingBoxCount","carryDistance","crewReferenceType","originFloor","destinationFloor"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{calculateOperationalEstimates();quoteCostCalculation();}));
   document.getElementById("crewReferenceType").addEventListener("change",()=>{calculateOperationalEstimates();quoteCostCalculation();});
