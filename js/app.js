@@ -370,7 +370,7 @@
     const materials=0;
     const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Fitas"];
     const packaging=packagingNames.map((name,i)=>{const quantity=number(document.getElementById("packQty"+(i<4?i:i+1)).value);const price=number(document.getElementById("packPrice"+(i<4?i:i+1)).value);return {name,unit:i===0?"unidade":i===3?"kg":"unidade",quantity,unit_price:price,total:quantity*price};});
-    const mantasUsed=document.getElementById("packUse4").checked;
+    const mantasUsed=document.getElementById("packUse4").value==="yes";
     const packagingTotal=packaging.reduce((sum,item)=>sum+item.total,0);
     const other=number(document.getElementById("otherCost").value);
     const subtotal=fuel+labor+meals+tolls+materials+packagingTotal+other;
@@ -428,7 +428,7 @@
     document.getElementById("organizerCountQuote").value="0";
     document.getElementById("organizerRateQuote").value="0";
     document.getElementById("packUnit0").value="unidade";
-    document.getElementById("packUse4").checked=false;
+    document.getElementById("packUse4").value="no";
     document.getElementById("driverMealCost").value="30";
     document.getElementById("tollCost").value="0";
     document.getElementById("otherCost").value="0";
