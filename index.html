@@ -30,6 +30,24 @@
         <button class="primary-button" type="submit" id="loginButton">Entrar no sistema <span>→</span></button>
         <p class="form-message" id="loginMessage" role="status"></p>
       </form>
+      <button type="button" class="secondary-button auth-toggle" id="showSetupButton">Primeiro acesso? Criar minha conta</button>
+      <form id="setupForm" class="auth-form" hidden>
+        <div class="eyebrow">CONFIGURAÇÃO INICIAL</div>
+        <h2>Crie o acesso do administrador</h2>
+        <label for="setupFullName">Nome completo</label>
+        <input id="setupFullName" type="text" required maxlength="80" autocomplete="name" placeholder="Seu nome">
+        <label for="setupUsername">Nome de usuário</label>
+        <input id="setupUsername" type="text" required minlength="3" maxlength="40" autocomplete="username" value="zk">
+        <label for="setupPassword">Criar senha</label>
+        <input id="setupPassword" type="password" required minlength="10" maxlength="72" autocomplete="new-password" placeholder="Mínimo de 10 caracteres">
+        <label for="setupPasswordConfirm">Confirmar senha</label>
+        <input id="setupPasswordConfirm" type="password" required minlength="10" maxlength="72" autocomplete="new-password" placeholder="Digite a senha novamente">
+        <label for="setupCode">Código de configuração</label>
+        <input id="setupCode" type="password" required autocomplete="off" placeholder="Código de primeiro acesso">
+        <button class="primary-button" type="submit" id="setupButton">Criar conta e entrar <span>→</span></button>
+        <p class="form-message" id="setupMessage" role="status"></p>
+        <button type="button" class="text-button" id="backToLoginButton">Voltar para o login</button>
+      </form>
       <p class="auth-footnote">Somente usuários autorizados pela empresa conseguem visualizar os dados.</p>
     </div>
   </section>
