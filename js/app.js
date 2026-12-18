@@ -293,7 +293,7 @@
     moveSelect.innerHTML='<option value="">Selecione um orçamento</option>'+quotesCache.filter(q=>q.status==="approved"||q.status==="sent").map(q=>'<option value="'+q.id+'">#'+q.quote_number+' — '+escapeHtml(q.clients?.name||"Cliente")+'</option>').join("");
   }
   // Catálogo fiel à Plan1!A3:D144. A terceira posição guarda a linha original.
-  const workbookCatalogData = `3|Diversos|abajour|0.1
+  const workbookCatalogData = `3|Sala|abajour|0.1
 4|Cozinha|ADEGA 12 GARRAFAS|0.1
 5|Cozinha|ADEGA 30 GARRAFAS|0.3
 6|Sala|APARADOR|0.8
@@ -308,20 +308,20 @@
 15|Cozinha|balcão 2 portas|0.8
 16|Cozinha|balcão 3 portas|1
 17|Cozinha|balcão 4 portas|1.2
-18|Diversos|BANCO DE JARDIM|0.4
+18|Área externa/Jardim|BANCO DE JARDIM|0.4
 19|Cozinha|BANQUETA|0.08
-20|Diversos|BANQUINHO|0.1
+20|Sala|BANQUINHO|0.1
 21|Sala|bar|0.8
 22|Sala|BASE DA MESA|0.3
-23|Diversos|BAÚ|0.2
+23|Utilidades|BAÚ|0.2
 24|Eletrodomésticos|BEBEDOURO CHÃO|0.4
 25|Quarto|BELICHE COMUM|1
 26|Quarto|berco desmontado|0.23
 27|Quarto|BICAMA|1.2
-28|Diversos|BICICLETA|0.5
-29|Diversos|BICICLETA ERGOM.|0.8
+28|Esporte/Lazer|BICICLETA|0.5
+29|Esporte/Lazer|BICICLETA ERGOM.|0.8
 30|Sala|biombo|0.3
-31|Diversos|BOTIJÃO GÁS|0.2
+31|Cozinha|BOTIJÃO GÁS|0.2
 32|Sala|buffet|0.8
 33|Quarto|CABECEIRA|0.5
 34|Quarto|cabideiro|0.76
@@ -332,21 +332,21 @@
 39|Escritório|CADEIRA GIR.EXECUT.|0.55
 40|Escritório|cadeira giratoria|0.42
 41|Quarto|cadeirão criança|0.3
-42|Eletrodomésticos|CAFETEIRA|0.01
-43|Diversos|CAIXA DE PAPELAO|0.08
-44|Diversos|CAIXA GRANDE|0.15
+42|Cozinha|CAFETEIRA|0.01
+43|Utilidades|CAIXA DE PAPELAO|0.08
+44|Utilidades|CAIXA GRANDE|0.15
 45|Quarto|cama box comum|1.15
 46|Quarto|cama box king|1.55
 47|Quarto|cama box queen|1.4
 48|Quarto|cama box solteiro|0.68
 49|Quarto|cama infantil (desm.)|0.5
-50|Diversos|CARRINHO DE BEBE|0.5
+50|Infantil|CARRINHO DE BEBE|0.5
 51|Cozinha|carrinho de cha|0.4
-52|Diversos|CESTO DE ROUPAS|0.2
-53|Diversos|CHURRASQUEIRA|0.8
-54|Diversos|COFRE GRANDE|1.5
-55|Diversos|COFRE MEDIO|1
-56|Diversos|COFRE PEQ.|0.5
+52|Banheiro/Lavanderia|CESTO DE ROUPAS|0.2
+53|Área externa/Jardim|CHURRASQUEIRA|0.8
+54|Utilidades|COFRE GRANDE|1.5
+55|Utilidades|COFRE MEDIO|1
+56|Utilidades|COFRE PEQ.|0.5
 57|Quarto|colchao casal comum|0.86
 58|Quarto|colchao casal king|1.15
 59|Quarto|colchao casal queen|1.03
@@ -355,7 +355,7 @@
 62|Quarto|comoda simples|0.42
 63|Quarto|criado mudo|0.2
 64|Sala|cristaleira|1
-65|Diversos|ESCADA GRANDE|0.1
+65|Utilidades|ESCADA GRANDE|0.1
 66|Escritório|escrivaninha|0.55
 67|Escritório|ESCRIVANINHA EM L|1.2
 68|Sala|ESPELHO GRANDE|0.4
@@ -364,8 +364,8 @@
 71|Sala|estante alta|1.5
 72|Sala|estante baixa|1
 73|Sala|ESTANTE PEQ.|0.5
-74|Diversos|ESTEIRA DE GIN.|0.6
-75|Diversos|esteira de ginastica|1
+74|Esporte/Lazer|ESTEIRA DE GIN.|0.6
+75|Esporte/Lazer|esteira de ginastica|1
 76|Eletrodomésticos|EXAUSTOR (SUGGAR)|0.2
 77|Cozinha|FILTRO DE PIA|0.1
 78|Eletrodomésticos|fogao|0.4
@@ -384,30 +384,30 @@
 91|Eletrodomésticos|lava loucas|0.18
 92|Sala|LUMINÁRIA|0.2
 93|Sala|lustre pequeno/luminaria|0.1
-94|Diversos|MALA|0.2
-95|Diversos|MAQ. DE C. GRAMA|0.5
+94|Utilidades|MALA|0.2
+95|Área externa/Jardim|MAQ. DE C. GRAMA|0.5
 96|Eletrodomésticos|maq.lavar|0.682
-97|Diversos|MAQUINA DE COSTURA|0.5
+97|Escritório|MAQUINA DE COSTURA|0.5
 98|Quarto|MESA CABECEIRA|0.3
 99|Escritório|MESA COMPUTADOR|0.6
 100|Sala|MESA DE CENTRO|0.2
 101|Cozinha|mesa de jantar grande|0.8
 102|Cozinha|mesa de jantar pequena|0.5
-103|Diversos|MESA E CAD.VARANDA|2
+103|Área externa/Jardim|MESA E CAD.VARANDA|2
 104|Sala|mesa lateral|0.4
 105|Sala|mesa telefone|0.2
 106|Sala|mesa tv|0.4
 107|Eletrodomésticos|microondas|0.06
 108|Sala|NICHO DE PAREDE|0.05
-109|Diversos|oratório|2
-110|Diversos|ORGÃO ELETRICO|0.5
+109|Sala|oratório|2
+110|Música|ORGÃO ELETRICO|0.5
 111|Sala|painel de sala|0.15
 112|Quarto|PENTEDEIRA|0.8
-113|Diversos|piano|1.5
+113|Música|piano|1.5
 114|Sala|poltrona|0.512
 115|Sala|poltrona|0.7
-116|Diversos|PRANCHA SURF|0.3
-117|Diversos|PRANCHA SURF GG|0.6
+116|Esporte/Lazer|PRANCHA SURF|0.3
+117|Esporte/Lazer|PRANCHA SURF GG|0.6
 118|Sala|puff|0.05
 119|Sala|puff bau|0.15
 120|Sala|QUADRO GRANDE|0.3
@@ -423,19 +423,19 @@
 130|Sala|sofa 3 lugares|1.5
 131|Sala|sofa 4 lugares|2.2
 132|Sala|SOFA CAMA|1.5
-133|Diversos|TABUA DE PASSAR|0.2
-134|Diversos|tapete grande|0.2
-135|Diversos|tapete pequeno|0.2
+133|Banheiro/Lavanderia|TABUA DE PASSAR|0.2
+134|Sala|tapete grande|0.2
+135|Sala|tapete pequeno|0.2
 136|Sala|TV LCD 55|0.33
 137|Sala|TV LCD|0.15
 138|Sala|TV LCD 75|0.7
-139|Diversos|VASO DE FLOR GDE.|0.8
-140|Diversos|VASO DE FLOR MED.|0.4
-141|Diversos|VASO DE FLOR PEQ.|0.2
+139|Área externa/Jardim|VASO DE FLOR GDE.|0.8
+140|Área externa/Jardim|VASO DE FLOR MED.|0.4
+141|Área externa/Jardim|VASO DE FLOR PEQ.|0.2
 142|Eletrodomésticos|VENTILADOR|0.2
-143|Diversos|VIOLÃO|0.3
+143|Música|VIOLÃO|0.3
 144|Eletrodomésticos|frigobar|0.4`;
-  const itemCatalog = { "Quarto":[], "Sala":[], "Cozinha":[], "Eletrodomésticos":[], "Escritório":[], "Diversos":[] };
+  const itemCatalog = { "Quarto":[], "Sala":[], "Cozinha":[], "Eletrodomésticos":[], "Escritório":[], "Banheiro/Lavanderia":[], "Área externa/Jardim":[], "Esporte/Lazer":[], "Infantil":[], "Utilidades":[], "Música":[] };
   workbookCatalogData.trim().split("\n").forEach(line=>{
     const [row,category,name,volume]=line.split("|");
     itemCatalog[category].push([name,Number(volume),Number(row)]);
@@ -498,7 +498,7 @@
   function quoteCostCalculation(){
     const distance=number(document.getElementById("quoteDistance").value);
     const carDistance=number(document.getElementById("carDistanceKm")?.value);
-    const fuel=distance/7.5*6.8, carFuel=carDistance/8*4.1;
+    const carEfficiency=Math.max(0.1,number(document.getElementById("carFuelEfficiency").value)||8), carPrice=number(document.getElementById("carFuelPrice").value), fuel=distance/7.5*6.8, carFuel=carDistance/carEfficiency*carPrice;
     const helpers=number(document.getElementById("helperCountQuote").value);
     const organizers=number(document.getElementById("organizerCountQuote").value);
     const mealsQty=number(document.getElementById("driverMealCost").value);
@@ -511,7 +511,7 @@
     const operationalEstimates=calculateOperationalEstimates(false);
     const packQty=id=>number(document.getElementById(id).value);
     const N={
-      organizer:organizers*300, truck_fuel:fuel, tolls, helpers:helpers*225, car_fuel:carFuel,
+      organizer:Math.floor(organizers)*300, truck_fuel:fuel, tolls, helpers:Math.floor(helpers)*225, car_fuel:carFuel,
       food:mealsQty*30, freight, other, mantas:operationalEstimates.materials.mantas*0,
       bubble:packQty("packQty1")*1, stretch:packQty("packQty0")*40,
       tape:packQty("packQty5")*.062, furniture_cardboard:packQty("extraPackQty6")*2.25,
@@ -541,7 +541,7 @@
     set("sumOther",other);set("sumSubtotal",transport+labor+materials+mountCost);set("sumProfit",profit);
     document.getElementById("quoteAmount").value=total.toFixed(2);
     document.getElementById("quoteAmountDisplay").textContent=money(total);
-    return {distance_km:distance,fuel_estimate:fuel+carFuel,payments,cost_breakdown:{payment_options:payments.options,payment_rates:payments.rates,vehicle:"truck",access,truck_km:distance,car_km:carDistance,truck_fuel:fuel,car_fuel:carFuel,helpers,helper_daily_rate:225,organizers,organizer_daily_rate:300,food_quantity:mealsQty,food_unit_price:30,meals:N.food,labor:N.helpers+N.organizer,tolls,freight,other,mount_cost:mountCost,materials:{bubble_m:packQty("packQty1"),stretch_kg:packQty("packQty0"),tape_m:packQty("packQty5"),furniture_cardboard:packQty("extraPackQty6"),boxes:packQty("packQty2"),manilha_kg:packQty("packQty3")},packaging:[{name:"Plástico-bolha",unit:"m",quantity:packQty("packQty1"),unit_price:1,total:N.bubble},{name:"Stretch",unit:"kg",quantity:packQty("packQty0"),unit_price:40,total:N.stretch},{name:"Fita adesiva 100m",unit:"m",quantity:packQty("packQty5"),unit_price:.062,total:N.tape},{name:"Papelão para móveis",unit:"unidade",quantity:packQty("extraPackQty6"),unit_price:2.25,total:N.furniture_cardboard},{name:"Caixa de papelão",unit:"unidade",quantity:packQty("packQty2"),unit_price:3.75,total:N.boxes},{name:"Papel-manilha",unit:"kg",quantity:packQty("packQty3"),unit_price:7,total:N.manilha}],packaging_total:N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha,mantas_used:document.getElementById("packUse4").value==="yes",operational_estimates:operationalEstimates,subtotal:transport+labor+materials+mountCost,profit_value:profit,total,spreadsheet_calculations:{N,O,P,Q,N18,N20,N19,O18,P18,Q18,O19:N19/3,O20:debit,S15:O.truck_fuel+O.tolls+O.freight,T15:P.truck_fuel+P.tolls+P.freight,S16:O.car_fuel,T16:P.car_fuel,S17:O.helpers+O.food+O.other+O.manilha,T17:P.helpers+P.food+P.other+P.manilha,S18:O.mantas+O.bubble+O.stretch+O.tape+O.furniture_cardboard+O.boxes+O.profit,T18:P.mantas+P.bubble+P.stretch+P.tape+P.furniture_cardboard+P.boxes+P.profit,X3:transport,X4:labor,X5:mountCost,X6:materials,X13:total,W15:total,W17:debit,W19:credit,Z15:three,Z19:six,Z25:twelve,Z3:prazoTransport,Z4:prazoLabor,Z5:mountCost,Z6:prazoMaterials,Z13:prazoTransport+prazoLabor+mountCost+prazoMaterials,total_prazo:prazoTransport+prazoLabor+mountCost+prazoMaterials}}};
+    return {distance_km:distance,fuel_estimate:fuel+carFuel,payments,cost_breakdown:{payment_options:payments.options,payment_rates:payments.rates,vehicle:"truck",access,truck_km:distance,car_km:carDistance,car_fuel_type:document.getElementById("carFuelType").value,car_fuel_efficiency:carEfficiency,car_fuel_price:carPrice,truck_fuel:fuel,car_fuel:carFuel,helpers,helpers_billed:Math.floor(helpers),helper_daily_rate:225,organizers,organizers_billed:Math.floor(organizers),organizer_daily_rate:300,food_quantity:mealsQty,food_unit_price:30,meals:N.food,labor:N.helpers+N.organizer,tolls,freight,other,mount_cost:mountCost,materials:{bubble_m:packQty("packQty1"),stretch_kg:packQty("packQty0"),tape_m:packQty("packQty5"),furniture_cardboard:packQty("extraPackQty6"),boxes:packQty("packQty2"),manilha_kg:packQty("packQty3")},packaging:[{name:"Plástico-bolha",unit:"m",quantity:packQty("packQty1"),unit_price:1,total:N.bubble},{name:"Stretch",unit:"kg",quantity:packQty("packQty0"),unit_price:40,total:N.stretch},{name:"Fita adesiva 100m",unit:"m",quantity:packQty("packQty5"),unit_price:.062,total:N.tape},{name:"Papelão para móveis",unit:"unidade",quantity:packQty("extraPackQty6"),unit_price:2.25,total:N.furniture_cardboard},{name:"Caixa de papelão",unit:"unidade",quantity:packQty("packQty2"),unit_price:3.75,total:N.boxes},{name:"Papel-manilha",unit:"kg",quantity:packQty("packQty3"),unit_price:7,total:N.manilha}],packaging_total:N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha,mantas_used:document.getElementById("packUse4").value==="yes",operational_estimates:operationalEstimates,subtotal:transport+labor+materials+mountCost,profit_value:profit,total,spreadsheet_calculations:{N,O,P,Q,N18,N20,N19,O18,P18,Q18,O19:N19/3,O20:debit,S15:O.truck_fuel+O.tolls+O.freight,T15:P.truck_fuel+P.tolls+P.freight,S16:O.car_fuel,T16:P.car_fuel,S17:O.helpers+O.food+O.other+O.manilha,T17:P.helpers+P.food+P.other+P.manilha,S18:O.mantas+O.bubble+O.stretch+O.tape+O.furniture_cardboard+O.boxes+O.profit,T18:P.mantas+P.bubble+P.stretch+P.tape+P.furniture_cardboard+P.boxes+P.profit,X3:transport,X4:labor,X5:mountCost,X6:materials,X13:total,W15:total,W17:debit,W19:credit,Z15:three,Z19:six,Z25:twelve,Z3:prazoTransport,Z4:prazoLabor,Z5:mountCost,Z6:prazoMaterials,Z13:prazoTransport+prazoLabor+mountCost+prazoMaterials,total_prazo:prazoTransport+prazoLabor+mountCost+prazoMaterials}}};
   }
   function calculateOperationalEstimates(applyToFields=false){
     const rowOf=item=>Number(item.source_row)||0;
@@ -572,7 +572,7 @@
       document.getElementById("packQtyLabel0").firstChild.textContent="Quilos (kg)";
       document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
       document.getElementById("packQty0").step="0.01";document.getElementById("packQty0").value=materials.stretchKg;
-      document.getElementById("packQty4").value=materials.mantas;
+      if(!document.getElementById("packQty4").dataset.userEdited)document.getElementById("packQty4").value=materials.mantas;
       document.getElementById("packQtyLabel1").firstChild.textContent="Metros";
       document.getElementById("packPriceLabel1").firstChild.textContent="Preço por metro (R$)";
       document.getElementById("packQty1").step="0.01";document.getElementById("packQty1").value=materials.bubble;
@@ -596,8 +596,10 @@
     calculateOperationalEstimates(true);
     quoteCostCalculation();
   }
-  const costInputs=["quoteDistance","carDistanceKm","mountCostQuote","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","freightCost","otherCost","profitValue",... [0,1,2,3,5].flatMap(i=>["packQty"+i,"packPrice"+i]),...["extraPackQty0","extraPackPrice0","extraPackQty1","extraPackPrice1","extraPackQty2","extraPackPrice2","extraPackQty3","extraPackPrice3","extraPackQty4","extraPackPrice4","extraPackQty5","extraPackPrice5","extraPackQty6","extraPackPrice6","extraPackQty7","extraPackPrice7","extraPackQty8","extraPackPrice8","extraPackQty9","extraPackPrice9","extraPackQty10","extraPackPrice10","extraPackQty11","extraPackPrice11","extraPackQty12","extraPackPrice12","extraPackQty13","extraPackPrice13","extraPackQty14","extraPackPrice14","extraPackQty15","extraPackPrice15","extraPackQty16","extraPackPrice16","extraPackQty17","extraPackPrice17","extraPackQty18","extraPackPrice18","extraPackQty19","extraPackPrice19"],...["rateCash","rateDebit","rateCredit","rateCardGeneral","rate3x","rate6xFree","rate6xExtra","rate12xExtra"]];
+  const costInputs=["quoteDistance","carDistanceKm","carFuelEfficiency","carFuelPrice","mountCostQuote","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","freightCost","otherCost","profitValue",... [0,1,2,3,5].flatMap(i=>["packQty"+i,"packPrice"+i]),...["extraPackQty0","extraPackPrice0","extraPackQty1","extraPackPrice1","extraPackQty2","extraPackPrice2","extraPackQty3","extraPackPrice3","extraPackQty4","extraPackPrice4","extraPackQty5","extraPackPrice5","extraPackQty6","extraPackPrice6","extraPackQty7","extraPackPrice7","extraPackQty8","extraPackPrice8","extraPackQty9","extraPackPrice9","extraPackQty10","extraPackPrice10","extraPackQty11","extraPackPrice11","extraPackQty12","extraPackPrice12","extraPackQty13","extraPackPrice13","extraPackQty14","extraPackPrice14","extraPackQty15","extraPackPrice15","extraPackQty16","extraPackPrice16","extraPackQty17","extraPackPrice17","extraPackQty18","extraPackPrice18","extraPackQty19","extraPackPrice19"],...["rateCash","rateDebit","rateCredit","rateCardGeneral","rate3x","rate6xFree","rate6xExtra","rate12xExtra"]];
   costInputs.forEach(id=>document.getElementById(id).addEventListener("input",quoteCostCalculation));
+  document.getElementById("packQty4").addEventListener("input",()=>{document.getElementById("packQty4").dataset.userEdited="1";quoteCostCalculation();});
+  document.getElementById("carFuelType").addEventListener("change",()=>{document.getElementById("carFuelPrice").value=document.getElementById("carFuelType").value==="ethanol"?"3.50":"4.10";quoteCostCalculation();});
   document.getElementById("packUnit0").addEventListener("change",()=>{const kg=document.getElementById("packUnit0").value==="kg";document.getElementById("packQtyLabel0").firstChild.textContent=kg?"Quilos (kg)":"Quantidade";document.getElementById("packPriceLabel0").firstChild.textContent=kg?"Preço por kg (R$)":"Preço por unidade (R$)";document.getElementById("packQty0").step=kg?"0.1":"1";quoteCostCalculation();});
   document.getElementById("fuelVehicle").addEventListener("change",()=>{
     const truck=document.getElementById("fuelVehicle").value==="truck";
@@ -605,14 +607,15 @@
     document.getElementById("fuelPrice").value=truck?"6.80":"4.10";
     quoteCostCalculation();
   });
-  function updateRouteLink(){
-    const origin=[document.getElementById("quoteOrigin").value,document.getElementById("quoteOriginCity").value].filter(Boolean).join(", ");
-    const destination=[document.getElementById("quoteDestination").value,document.getElementById("quoteDestinationCity").value].filter(Boolean).join(", ");
-    const link=document.getElementById("openRouteMap");
-    if(origin&&destination)link.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(destination)+"&travelmode=driving";
-    else link.href="https://www.google.com/maps";
-  }
-  ["quoteOrigin","quoteOriginCity","quoteDestination","quoteDestinationCity"].forEach(id=>document.getElementById(id).addEventListener("input",updateRouteLink));
+  function fullAddress(which){const street=which==="origin"?"quoteOrigin":"quoteDestination",city=which==="origin"?"quoteOriginCity":"quoteDestinationCity";return [document.getElementById(street).value,document.getElementById(which+"Number").value,document.getElementById(which+"Complement").value,document.getElementById(which+"Neighborhood").value,document.getElementById(city).value,document.getElementById(which+"State").value,"Brasil"].filter(Boolean).join(", ");}
+  async function lookupCep(which){const cep=document.getElementById(which+"Cep").value.replace(/\D/g,"");const status=document.getElementById("routeMessage");if(cep.length!==8)return message(status,"Informe um CEP válido com 8 números.","error");message(status,"Consultando CEP...");try{const r=await fetch("https://viacep.com.br/ws/"+cep+"/json/");if(!r.ok)throw new Error();const d=await r.json();if(d.erro)throw new Error();const f=which==="origin"?{street:"quoteOrigin",neighborhood:"originNeighborhood",city:"quoteOriginCity",state:"originState"}:{street:"quoteDestination",neighborhood:"destinationNeighborhood",city:"quoteDestinationCity",state:"destinationState"};document.getElementById(f.street).value=d.logradouro||"";document.getElementById(f.neighborhood).value=d.bairro||"";document.getElementById(f.city).value=d.localidade||"";document.getElementById(f.state).value=d.uf||"";updateRouteLink();message(status,"CEP localizado. Confira e complete número e complemento.","success");}catch(_){message(status,"CEP não encontrado. Preencha o endereço manualmente.","error");}}
+  document.querySelectorAll("[data-cep]").forEach(b=>b.addEventListener("click",()=>lookupCep(b.dataset.cep)));
+  ["quoteOrigin","quoteOriginCity","quoteDestination","quoteDestinationCity","originNumber","originComplement","originNeighborhood","originState","destinationNumber","destinationComplement","destinationNeighborhood","destinationState"].forEach(id=>document.getElementById(id).addEventListener("input",updateRouteLink));
+  function updateRouteLink(){const link=document.getElementById("openRouteMap");const origin=fullAddress("origin"),destination=fullAddress("destination");if(origin&&destination)link.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent("Rua Bogotá 382, Vila Viana, Barueri, São Paulo, Brasil")+"&destination="+encodeURIComponent("Rua Bogotá 382, Vila Viana, Barueri, São Paulo, Brasil")+"&waypoints="+encodeURIComponent(origin+"|"+destination)+"&travelmode=driving";else link.href="https://www.google.com/maps";}
+  async function calculateCompleteRoute(){const origin=fullAddress("origin"),destination=fullAddress("destination");if(!document.getElementById("quoteOrigin").value.trim()||!document.getElementById("quoteDestination").value.trim()||!document.getElementById("quoteOriginCity").value.trim()||!document.getElementById("quoteDestinationCity").value.trim())return message(document.getElementById("routeMessage"),"Preencha rua e cidade nos dois endereços.","error");const b=document.getElementById("calculateRouteButton");b.disabled=true;b.textContent="Calculando...";message(document.getElementById("routeMessage"),"Calculando os três trechos...");try{const {data,error}=await client.functions.invoke("calculate-route",{body:{base:"Rua Bogotá 382, Vila Viana, Barueri, São Paulo, Brasil",origin,destination}});if(error)throw error;const km=Number(data?.distance_km);if(!Number.isFinite(km)||km<=0)throw new Error();document.getElementById("quoteDistance").value=km.toFixed(1);document.getElementById("carDistanceKm").value=km.toFixed(1);quoteCostCalculation();message(document.getElementById("routeMessage"),"Rota completa calculada: "+km.toFixed(1).replace(".",",")+" km.","success");}catch(_){message(document.getElementById("routeMessage"),"Não foi possível calcular. Configure GOOGLE_MAPS_API_KEY no Supabase; informe a distância manualmente enquanto isso.","error");document.getElementById("quoteDistance").readOnly=false;}finally{b.disabled=false;b.textContent="Calcular rota completa";}}
+  document.getElementById("calculateRouteButton").addEventListener("click",calculateCompleteRoute);
+  document.getElementById("quoteDistance").addEventListener("input",()=>{document.getElementById("carDistanceKm").value=document.getElementById("quoteDistance").value;quoteCostCalculation();});
+  refreshItemPresets();
   refreshItemPresets();
   function openQuoteForm() {
     document.getElementById("quoteForm").reset();
@@ -639,7 +642,7 @@
     document.getElementById("packQty1").step="1";
     document.getElementById("packQtyLabel5").firstChild.textContent="Metros";
     document.getElementById("packPriceLabel5").firstChild.textContent="Preço por metro (R$)";
-    document.getElementById("packUse4").value="no";
+    document.getElementById("packQty4").dataset.userEdited="";
     document.getElementById("driverMealCost").value="0";
     document.getElementById("tollCost").value="0";
     document.getElementById("freightCost").value="0";
@@ -647,7 +650,7 @@
     document.getElementById("profitValue").value="0";
     [0,1,2,3,5].forEach(i=>{document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value=({0:"40",1:"1",2:"3.75",3:"7",5:"0.062"})[i];});
     document.getElementById("extraPackPrice6").value="2.25";
-    document.getElementById("carDistanceKm").value="0";document.getElementById("mountCostQuote").value="0";
+    document.getElementById("carDistanceKm").value="0";document.getElementById("carFuelType").value="gasoline";document.getElementById("carFuelEfficiency").value="8";document.getElementById("carFuelPrice").value="4.10";document.getElementById("mountCostQuote").value="0";
     document.getElementById("extraPackQty0").value="0";
     document.getElementById("extraPackPrice0").value="0";
     document.getElementById("extraPackQty1").value="0";
@@ -736,7 +739,7 @@
     const clientId=document.getElementById("quoteClient").value;
     if(!clientId){button.disabled=false;return message(document.getElementById("quoteFormMessage"),"Selecione um cliente.","error");}
     const volume=quoteItemsDraft.reduce((s,it)=>s+number(it.quantity)*number(it.unit_volume_m3),0);
-    const payload={client_id:clientId,status:"draft",move_type:document.getElementById("quoteType").value,origin_address:document.getElementById("quoteOrigin").value.trim()||null,origin_city:document.getElementById("quoteOriginCity").value.trim()||null,destination_address:document.getElementById("quoteDestination").value.trim()||null,destination_city:document.getElementById("quoteDestinationCity").value.trim()||null,planned_date:document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,distance_km:quoteCostCalculation().distance_km,fuel_estimate:quoteCostCalculation().fuel_estimate,cost_breakdown:quoteCostCalculation().cost_breakdown,notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
+    const payload={client_id:clientId,status:"draft",move_type:document.getElementById("quoteType").value,origin_address:fullAddress("origin")||null,origin_city:[document.getElementById("quoteOriginCity").value,document.getElementById("originState").value].filter(Boolean).join(" - ")||null,destination_address:fullAddress("destination")||null,destination_city:[document.getElementById("quoteDestinationCity").value,document.getElementById("destinationState").value].filter(Boolean).join(" - ")||null,planned_date:document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,distance_km:quoteCostCalculation().distance_km,fuel_estimate:quoteCostCalculation().fuel_estimate,cost_breakdown:quoteCostCalculation().cost_breakdown,notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
     try{
       const {data,error}=await client.from("quotes").insert(payload).select("id").single();
       if(error)throw error;
