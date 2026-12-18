@@ -88,3 +88,21 @@
 .quote-workspace{display:block}.quote-section{padding:20px 0;border-bottom:1px solid #e9edf2}.quote-section:last-of-type{border:0}.quote-section h3{margin:0 0 14px;color:#172943;font-size:16px}.quote-section .client-form{padding:0}.quote-item-entry.quote-catalog-entry{display:grid;grid-template-columns:1fr 1.2fr 1.3fr .55fr .8fr auto;align-items:end;gap:10px}.quote-item-entry.quote-catalog-entry label{display:grid;gap:6px;font-size:11px;font-weight:600;color:#526078}.quote-item-entry.quote-catalog-entry input,.quote-item-entry.quote-catalog-entry select{width:100%;min-width:0;border:1px solid #dfe5ed;border-radius:8px;padding:11px;font:13px "DM Sans",sans-serif;background:#fff;color:#172943}.route-box{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#f5f7fa;padding:16px;border-radius:10px;margin-top:14px}.route-box p{font-size:11px;color:#738095;margin:5px 0}.route-box .client-form{grid-column:1/-1}.quote-cost-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.quote-cost-grid>div{padding:13px;background:#f6f8fa;border:1px solid #edf0f4;border-radius:9px;display:grid;gap:6px}.quote-cost-grid span,.quote-grand-total span{font-size:11px;color:#6d7b8e}.quote-cost-grid strong{font-size:15px;color:#26364e}.quote-grand-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:18px;background:#172943;border-radius:10px;color:white}.quote-grand-total span{color:#d2dbe6}.quote-grand-total strong{font-size:26px;color:#fff}.route-box .secondary-button{white-space:nowrap;text-decoration:none}
 @media(max-width:850px){.quote-item-entry.quote-catalog-entry{grid-template-columns:1fr 1fr}.quote-item-entry.quote-catalog-entry button{grid-column:1/-1}.quote-cost-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.route-box{grid-template-columns:1fr}.route-box .client-form{grid-template-columns:1fr}.quote-grand-total{align-items:flex-start;flex-direction:column;gap:6px}}
+
+/* Melhorias da cubagem, catálogo e custos de embalagem */
+.quote-volume-total{margin-top:16px;padding:18px 22px;border:2px solid #f0a04a;background:#fff8ef;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.quote-volume-total span{font-size:12px;font-weight:800;letter-spacing:.08em;color:#80501f}
+.quote-volume-total strong{font-size:32px;line-height:1;color:#172943;font-weight:800}
+.catalog-create-box,.packing-cost-box{margin:14px 0;padding:16px;background:#f7f9fc;border:1px solid #e2e8f0;border-radius:10px}
+.catalog-create-box>strong,.packing-cost-box>div>strong{display:block;color:#172943;margin-bottom:5px}
+.catalog-create-box .client-form{margin-top:12px}
+.catalog-create-box[hidden]{display:none}
+.packing-cost-box>div>p{margin:4px 0 12px;font-size:12px;color:#738095}
+.packing-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.packing-item{padding:12px;background:#fff;border:1px solid #e5eaf0;border-radius:9px;display:grid;gap:8px}
+.packing-item>strong{font-size:13px;color:#172943}
+.packing-item label{display:grid;gap:5px;font-size:11px;color:#526078;font-weight:600}
+.packing-item input{width:100%;min-width:0;border:1px solid #dfe5ed;border-radius:7px;padding:9px;font:13px "DM Sans",sans-serif}
+.packing-total{text-align:right;font-weight:800;color:#172943;margin:12px 0 0}
+@media(max-width:850px){.packing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.quote-volume-total{align-items:flex-start;flex-direction:column}.quote-volume-total strong{font-size:29px}.packing-grid{grid-template-columns:1fr}}
