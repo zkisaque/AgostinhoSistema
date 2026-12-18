@@ -68,3 +68,12 @@
 #setupForm .text-button{border:0;background:none;color:#53647c;font:600 12px "DM Sans",sans-serif;padding:10px;cursor:pointer}
 .secondary-button{border:1px solid #dfe5ed;background:#fff;color:#263b59;border-radius:8px;padding:10px 14px;font:700 12px "DM Sans",sans-serif;cursor:pointer}
 .secondary-button:hover{background:#f6f8fb}
+
+/* Módulos operacionais */
+.quote-item-entry{display:grid;grid-template-columns:2fr .7fr .9fr auto;gap:8px;margin:12px 0}
+.quote-item-entry input,.client-form select,.inline-field input{min-width:0;border:1px solid #dfe5ed;border-radius:8px;padding:11px;font:13px "DM Sans",sans-serif;background:#fff;color:var(--ink)}
+.client-form select{width:100%}.inline-field{display:flex;align-items:center;gap:10px;font-size:12px;color:#647187}.inline-field input{width:110px}
+.calc-result{padding:20px;background:#f5f7fa;border-radius:10px;display:flex;align-items:center;justify-content:space-between;color:#526078}.calc-result strong{font-size:27px;color:#172943}
+.status-pill{display:inline-block;border-radius:20px;padding:5px 9px;background:#edf1f6;color:#506078;font-size:10px;font-weight:700}
+.status-pill.approved,.status-pill.completed{background:#e5f5ed;color:#24744e}.status-pill.rejected,.status-pill.cancelled{background:#fbeaea;color:#a34747}
+@media(max-width:700px){.quote-item-entry{grid-template-columns:1fr 1fr}.quote-item-entry input:first-child{grid-column:1/-1}.quote-item-entry button{grid-column:1/-1}.inline-field{align-items:flex-start;flex-direction:column}}
