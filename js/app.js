@@ -292,28 +292,154 @@
     select.innerHTML='<option value="">Selecione um cliente</option>'+opts;
     moveSelect.innerHTML='<option value="">Selecione um orçamento</option>'+quotesCache.filter(q=>q.status==="approved"||q.status==="sent").map(q=>'<option value="'+q.id+'">#'+q.quote_number+' — '+escapeHtml(q.clients?.name||"Cliente")+'</option>').join("");
   }
-  // Catálogo ampliado de cubagem: valores indicativos em m³ por unidade.
-  // Ajustar conforme medidas reais, desmontagem e embalagem.
-  const itemCatalog={
-    "Quarto":[
-      ["Cama box casal",1.15],["Cama de solteiro",0.75],["Cama casal desmontada",0.8],["Cama queen",1.9],["Cama king",2.2],["Cama beliche",2.1],["Cama infantil",0.4],["Berço com colchão",0.6],["Colchão casal",0.8],["Colchão solteiro",0.5],["Colchão queen/king",1.0],["Guarda-roupa 2 portas desmontado",1.2],["Guarda-roupa 3 portas desmontado",1.5],["Guarda-roupa 4 portas",2.2],["Guarda-roupa 6 portas",3.0],["Guarda-roupa montado",2.4],["Cômoda",0.55],["Criado-mudo",0.18],["Penteadeira",0.7],["Cabeceira de cama",0.35],["Sapateira",0.45],["Baú de quarto",0.4],["Cabideiro",0.3],["Mancebo",0.15],["Poltrona de quarto",0.5]
-    ],
-    "Sala":[
-      ["Sofá 2 lugares",1.0],["Sofá 3 lugares",1.5],["Sofá 4 lugares",2.0],["Sofá retrátil/reclinável",2.2],["Sofá de canto",2.2],["Poltrona simples",0.5],["Poltrona estofada",0.7],["Puff/banqueta",0.1],["Rack para TV",0.65],["Painel de TV",0.45],["Mesa de centro",0.3],["Mesa lateral/de canto",0.1],["Aparador",0.6],["Estante alta",0.6],["Estante baixa",0.3],["Cristaleira",0.8],["Buffet grande",1.2],["Buffet pequeno",0.6],["Bar pequeno",0.6],["Bar grande",1.0],["Baú",0.4],["Tapete grande",0.3],["Tapete pequeno",0.1],["Espelho grande",0.2],["Quadro grande",0.2],["Quadro médio",0.1],["Luminária de piso",0.2],["Relógio de pé",0.6],["Biombo",0.4],["Mesa console",0.5]
-    ],
-    "Cozinha":[
-      ["Mesa de jantar",1.0],["Mesa de cozinha",0.3],["Cadeira de jantar",0.2],["Cadeira com braço",0.3],["Banqueta",0.1],["Balcão",0.5],["Armário de cozinha",1.4],["Armário paneleiro",1.1],["Armário de parede",0.2],["Cristaleira/buffet",0.8],["Carrinho de chá",0.1],["Fruteira",0.15],["Adega pequena",0.25],["Lixeira grande",0.1],["Mesa dobrável",0.25],["Banco de cozinha",0.2]
-    ],
-    "Eletrodomésticos":[
-      ["Geladeira pequena",1.0],["Geladeira duplex",1.3],["Geladeira grande",1.5],["Freezer horizontal",0.8],["Freezer vertical",1.0],["Fogão 4 bocas",0.3],["Fogão 6 bocas",0.6],["Cooktop",0.15],["Forno elétrico",0.2],["Micro-ondas",0.1],["Lava-louças",0.5],["Máquina de lavar",0.6],["Máquina lava e seca",0.7],["Secadora",0.5],["Tanquinho",0.4],["Ar-condicionado",0.3],["Aquecedor",0.2],["Ventilador",0.1],["Aspirador de pó",0.2],["Purificador de água",0.15],["Bebedouro",0.25],["Exaustor/coifa",0.2],["Máquina de costura",0.3],["Tábua de passar",0.1],["Enceradeira",0.1],["Churrasqueira elétrica",0.25]
-    ],
-    "Escritório":[
-      ["Mesa de escritório",0.65],["Escrivaninha pequena",0.6],["Escrivaninha grande",1.0],["Cadeira de escritório",0.3],["Arquivo",0.5],["Arquivo de aço",0.6],["Gaveteiro",0.25],["Armário de escritório",0.8],["Estante de aço",1.0],["Bancada",0.3],["Computador desktop",0.12],["Monitor",0.08],["Impressora pequena",0.15],["Impressora grande",0.3],["Copiadora",0.5],["Scanner",0.12],["Nobreak",0.1],["Telefone/fax",0.1],["Fragmentadora de papel",0.15],["Mapoteca",0.5]
-    ],
-    "Diversos":[
-      ["Caixa pequena",0.05],["Caixa média",0.08],["Caixa grande",0.12],["Caixa plástica",0.08],["Caixa de livros",0.06],["Caixa de louças/frágeis",0.1],["Caixa de mudança reforçada",0.15],["Mala pequena",0.08],["Mala grande",0.15],["Bicicleta",0.45],["Bicicleta infantil",0.25],["Patinete",0.12],["Esteira ergométrica",0.8],["Bicicleta ergométrica",0.6],["Aparelho de ginástica",0.9],["Piano vertical",2.5],["Piano de cauda",3.3],["Órgão musical",0.8],["Banco de piano",0.2],["Instrumento musical em estojo",0.15],["TV até 32 polegadas",0.06],["TV 40 a 43 polegadas",0.1],["TV 50 a 55 polegadas",0.18],["TV 60 a 65 polegadas",0.27],["TV 70 a 75 polegadas",0.45],["TV 85 polegadas",0.64],["Aparelho de som",0.3],["Caixa de som",0.12],["Videogame",0.08],["Lâmpada/abajur",0.1],["Planta pequena",0.08],["Planta grande/vaso",0.3],["Escada doméstica",0.15],["Carrinho de bebê",0.3],["Cadeira infantil",0.2],["Cofre",0.5],["Máquina de costura portátil",0.1],["Tanquinho/centrífuga",0.4],["Churrasqueira",0.35],["Mesa de área externa",0.5],["Cadeira de área externa",0.2],["Conjunto varanda (mesa e cadeiras)",0.9],["Mangueira enrolada",0.05],["Ferramentas em caixa",0.15],["Armário de ferramentas",0.7],["Balcão expositor",0.8],["Banco comprido",0.3],["Espelho de corpo inteiro",0.2]
-    ]
-  };
+  // Catálogo fiel à Plan1!A3:D144. A terceira posição guarda a linha original.
+  const workbookCatalogData = `3|Diversos|abajour|0.1
+4|Cozinha|ADEGA 12 GARRAFAS|0.1
+5|Cozinha|ADEGA 30 GARRAFAS|0.3
+6|Sala|APARADOR|0.8
+7|Sala|aparelho de som|0.3
+8|Eletrodomésticos|AR COND.PORTATIL|0.2
+9|Cozinha|ARM.COZINHA 4 MOD.|2
+10|Cozinha|ARMÁRIO DE AÇO|0.6
+11|Cozinha|armario de coz.vertical|0.8
+12|Cozinha|armario sup geladeira|0.2
+13|Cozinha|armario superior|0.4
+14|Escritório|arquivo de metal|0.55
+15|Cozinha|balcão 2 portas|0.8
+16|Cozinha|balcão 3 portas|1
+17|Cozinha|balcão 4 portas|1.2
+18|Diversos|BANCO DE JARDIM|0.4
+19|Cozinha|BANQUETA|0.08
+20|Diversos|BANQUINHO|0.1
+21|Sala|bar|0.8
+22|Sala|BASE DA MESA|0.3
+23|Diversos|BAÚ|0.2
+24|Eletrodomésticos|BEBEDOURO CHÃO|0.4
+25|Quarto|BELICHE COMUM|1
+26|Quarto|berco desmontado|0.23
+27|Quarto|BICAMA|1.2
+28|Diversos|BICICLETA|0.5
+29|Diversos|BICICLETA ERGOM.|0.8
+30|Sala|biombo|0.3
+31|Diversos|BOTIJÃO GÁS|0.2
+32|Sala|buffet|0.8
+33|Quarto|CABECEIRA|0.5
+34|Quarto|cabideiro|0.76
+35|Quarto|CABIDEIRO|0.2
+36|Sala|cadeira (2unid)|0.45
+37|Sala|cadeira balanço|0.3
+38|Sala|cadeira de braço|0.3
+39|Escritório|CADEIRA GIR.EXECUT.|0.55
+40|Escritório|cadeira giratoria|0.42
+41|Quarto|cadeirão criança|0.3
+42|Eletrodomésticos|CAFETEIRA|0.01
+43|Diversos|CAIXA DE PAPELAO|0.08
+44|Diversos|CAIXA GRANDE|0.15
+45|Quarto|cama box comum|1.15
+46|Quarto|cama box king|1.55
+47|Quarto|cama box queen|1.4
+48|Quarto|cama box solteiro|0.68
+49|Quarto|cama infantil (desm.)|0.5
+50|Diversos|CARRINHO DE BEBE|0.5
+51|Cozinha|carrinho de cha|0.4
+52|Diversos|CESTO DE ROUPAS|0.2
+53|Diversos|CHURRASQUEIRA|0.8
+54|Diversos|COFRE GRANDE|1.5
+55|Diversos|COFRE MEDIO|1
+56|Diversos|COFRE PEQ.|0.5
+57|Quarto|colchao casal comum|0.86
+58|Quarto|colchao casal king|1.15
+59|Quarto|colchao casal queen|1.03
+60|Quarto|colchao solteiro|0.51
+61|Quarto|comoda infantil|0.85
+62|Quarto|comoda simples|0.42
+63|Quarto|criado mudo|0.2
+64|Sala|cristaleira|1
+65|Diversos|ESCADA GRANDE|0.1
+66|Escritório|escrivaninha|0.55
+67|Escritório|ESCRIVANINHA EM L|1.2
+68|Sala|ESPELHO GRANDE|0.4
+69|Sala|ESPELHO PEQ.|0.1
+70|Sala|estante|1.12
+71|Sala|estante alta|1.5
+72|Sala|estante baixa|1
+73|Sala|ESTANTE PEQ.|0.5
+74|Diversos|ESTEIRA DE GIN.|0.6
+75|Diversos|esteira de ginastica|1
+76|Eletrodomésticos|EXAUSTOR (SUGGAR)|0.2
+77|Cozinha|FILTRO DE PIA|0.1
+78|Eletrodomésticos|fogao|0.4
+79|Eletrodomésticos|FOGÃO COOKTOP|0.08
+80|Eletrodomésticos|forno eletrico|0.1
+81|Eletrodomésticos|FREEZER HORIZ.|1
+82|Eletrodomésticos|FREEZER VERTICAL|0.8
+83|Eletrodomésticos|frigobar|0.4
+84|Cozinha|gabinete de cozinha|0.36
+85|Eletrodomésticos|geladeira|0.882
+86|Eletrodomésticos|GELADEIRA SIDE BY SIDE|1.2
+87|Quarto|guarda roupa casal desmont.|1.87
+88|Quarto|GUARDA ROUPA GG|2.3
+89|Quarto|guarda roupa infantil|0.8
+90|Sala|HOME THEATER|0.3
+91|Eletrodomésticos|lava loucas|0.18
+92|Sala|LUMINÁRIA|0.2
+93|Sala|lustre pequeno/luminaria|0.1
+94|Diversos|MALA|0.2
+95|Diversos|MAQ. DE C. GRAMA|0.5
+96|Eletrodomésticos|maq.lavar|0.682
+97|Diversos|MAQUINA DE COSTURA|0.5
+98|Quarto|MESA CABECEIRA|0.3
+99|Escritório|MESA COMPUTADOR|0.6
+100|Sala|MESA DE CENTRO|0.2
+101|Cozinha|mesa de jantar grande|0.8
+102|Cozinha|mesa de jantar pequena|0.5
+103|Diversos|MESA E CAD.VARANDA|2
+104|Sala|mesa lateral|0.4
+105|Sala|mesa telefone|0.2
+106|Sala|mesa tv|0.4
+107|Eletrodomésticos|microondas|0.06
+108|Sala|NICHO DE PAREDE|0.05
+109|Diversos|oratório|2
+110|Diversos|ORGÃO ELETRICO|0.5
+111|Sala|painel de sala|0.15
+112|Quarto|PENTEDEIRA|0.8
+113|Diversos|piano|1.5
+114|Sala|poltrona|0.512
+115|Sala|poltrona|0.7
+116|Diversos|PRANCHA SURF|0.3
+117|Diversos|PRANCHA SURF GG|0.6
+118|Sala|puff|0.05
+119|Sala|puff bau|0.15
+120|Sala|QUADRO GRANDE|0.3
+121|Sala|QUADRO PEQUENO|0.1
+122|Sala|rack sala|0.6
+123|Sala|relógio de pé|0.6
+124|Quarto|sapateira|0.33
+125|Eletrodomésticos|SECADOURA DE ROUPA|0.6
+126|Sala|sofa 2 lugares|0.832
+127|Sala|sofá 2 lugares|1.2
+128|Sala|sofa 2 lugares bipartido|1.8
+129|Sala|sofa 3 lugares|1.36
+130|Sala|sofa 3 lugares|1.5
+131|Sala|sofa 4 lugares|2.2
+132|Sala|SOFA CAMA|1.5
+133|Diversos|TABUA DE PASSAR|0.2
+134|Diversos|tapete grande|0.2
+135|Diversos|tapete pequeno|0.2
+136|Sala|TV LCD 55|0.33
+137|Sala|TV LCD|0.15
+138|Sala|TV LCD 75|0.7
+139|Diversos|VASO DE FLOR GDE.|0.8
+140|Diversos|VASO DE FLOR MED.|0.4
+141|Diversos|VASO DE FLOR PEQ.|0.2
+142|Eletrodomésticos|VENTILADOR|0.2
+143|Diversos|VIOLÃO|0.3
+144|Eletrodomésticos|frigobar|0.4`;
+  const itemCatalog = { "Quarto":[], "Sala":[], "Cozinha":[], "Eletrodomésticos":[], "Escritório":[], "Diversos":[] };
+  workbookCatalogData.trim().split("\n").forEach(line=>{
+    const [row,category,name,volume]=line.split("|");
+    itemCatalog[category].push([name,Number(volume),Number(row)]);
+  });
   const customCatalogKey="agostinho-custom-items-v1";
   let customItemCatalog={};
   try{customItemCatalog=JSON.parse(localStorage.getItem(customCatalogKey)||"{}")||{};}catch(_){customItemCatalog={};}
@@ -411,15 +537,25 @@
     return {distance_km:distance,fuel_estimate:fuel+carFuel,payments,cost_breakdown:{vehicle:"truck",access,truck_km:distance,car_km:carDistance,truck_fuel:fuel,car_fuel:carFuel,helpers,helper_daily_rate:225,organizers,organizer_daily_rate:300,food_quantity:mealsQty,food_unit_price:30,meals:N.food,labor:N.helpers+N.organizer,tolls,freight,other,mount_cost:mountCost,materials:{bubble_m:packQty("packQty1"),stretch_kg:packQty("packQty0"),tape_m:packQty("packQty5"),furniture_cardboard:packQty("extraPackQty6"),boxes:packQty("packQty2"),manilha_kg:packQty("packQty3")},packaging:[{name:"Plástico-bolha",unit:"m",quantity:packQty("packQty1"),unit_price:1,total:N.bubble},{name:"Stretch",unit:"kg",quantity:packQty("packQty0"),unit_price:40,total:N.stretch},{name:"Fita adesiva 100m",unit:"m",quantity:packQty("packQty5"),unit_price:.062,total:N.tape},{name:"Papelão para móveis",unit:"unidade",quantity:packQty("extraPackQty6"),unit_price:2.25,total:N.furniture_cardboard},{name:"Caixa de papelão",unit:"unidade",quantity:packQty("packQty2"),unit_price:3.75,total:N.boxes},{name:"Papel-manilha",unit:"kg",quantity:packQty("packQty3"),unit_price:7,total:N.manilha}],packaging_total:N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha,mantas_used:document.getElementById("packUse4").value==="yes",operational_estimates:operationalEstimates,subtotal:transport+labor+materials+mountCost,profit_value:profit,total,spreadsheet_calculations:{N,O,P,Q,N18,N20,N19,O18:N18*1.04,P18:N18*1.1426,Q18:N18*1.1426*1.04,transport_at_sight:transport,labor_at_sight:labor,montador:mountCost,materials_at_sight:materials,total_at_sight:total,prazo_transport:prazoTransport,prazo_labor:prazoLabor,prazo_materials:prazoMaterials,total_prazo:prazoTransport+prazoLabor+mountCost+prazoMaterials}}};
   }
   function calculateOperationalEstimates(applyToFields=false){
-    const isBoxItem=name=>/caixa.*papel[aã]o|^caixa grande$/i.test(String(name||"").trim());
-    const boxes=quoteItemsDraft.filter(item=>isBoxItem(item.description)).reduce((sum,item)=>sum+number(item.quantity),0);
-    // I1: cubagem sem as duas categorias de caixas; sem arredondamento.
-    const furnitureVolume=quoteItemsDraft.filter(item=>!isBoxItem(item.description)).reduce((sum,item)=>sum+number(item.quantity)*number(item.unit_volume_m3),0);
-    const moveHelpers=furnitureVolume*0.2;
+    const rowOf=item=>Number(item.source_row)||0;
+    const isBoxItem=item=>rowOf(item)===43||rowOf(item)===44||(!rowOf(item)&&/^(caixa de papel[aã]o|caixa grande)$/i.test(String(item.description||"").trim()));
+    const rowVolume=item=>number(item.quantity)*number(item.unit_volume_m3);
+    const boxes=quoteItemsDraft.filter(isBoxItem).reduce((sum,item)=>sum+number(item.quantity),0);
+    // I1 = SUM(F3:F143)-F43-F44: a linha 144 (frigobar duplicado) fica fora.
+    const i1Volume=quoteItemsDraft.filter(item=>{
+      const row=rowOf(item);
+      return row ? row>=3&&row<=143&&row!==43&&row!==44 : !isBoxItem(item);
+    }).reduce((sum,item)=>sum+rowVolume(item),0);
+    // S25 = SUM(F8:F146): inclui as caixas e exclui as linhas 3 a 7.
+    const s25Volume=quoteItemsDraft.filter(item=>{
+      const row=rowOf(item);
+      return row ? row>=8&&row<=146 : true;
+    }).reduce((sum,item)=>sum+rowVolume(item),0);
+    const moveHelpers=i1Volume*0.2;
     const organizers=boxes*0.025;
     const utensilDays=(boxes/3.33)/9;
-    const furnitureDays=(furnitureVolume/1.25)/9;
-    const materials={mantas:furnitureVolume*2,bubble:furnitureVolume*10+(((40/100)*boxes)*2.5),stretchKg:furnitureVolume*0.3,tapeMeters:furnitureVolume*100+(boxes*10),cardboard:furnitureVolume*4,boxes,manilhaKg:((40/100)*boxes)*0.25};
+    const furnitureDays=(s25Volume/1.25)/9;
+    const materials={mantas:i1Volume*2,bubble:i1Volume*10+(((40/100)*boxes)*2.5),stretchKg:i1Volume*0.3,tapeMeters:i1Volume*100+(boxes*10),cardboard:i1Volume*4,boxes,manilhaKg:((40/100)*boxes)*0.25};
     if(applyToFields){
       document.getElementById("helperCountQuote").value=moveHelpers;
       document.getElementById("organizerCountQuote").value=organizers;
@@ -438,8 +574,8 @@
       document.getElementById("extraPackQty6").value=materials.cardboard;
     }
     document.getElementById("packingHelpersHint").textContent="Tempo de embalagem: caixas "+utensilDays.toFixed(3)+" dia(s); móveis "+furnitureDays.toFixed(3)+" dia(s).";
-    document.getElementById("organizerEstimateHint").textContent=boxes+" caixa(s) consideradas; fórmula: caixas × 0,025 = "+organizers+" organizer(s).";
-    return {boxes,furniture_volume_m3:furnitureVolume,move_helpers:moveHelpers,organizers,utensil_packing_days:utensilDays,furniture_packing_days:furnitureDays,materials};
+    document.getElementById("organizerEstimateHint").textContent=boxes+" caixa(s) (linhas 43 e 44); fórmula: M15 × 0,025 = "+organizers+" organizer(s).";
+    return {boxes,i1_volume_m3:i1Volume,s25_volume_m3:s25Volume,move_helpers:moveHelpers,organizers,utensil_packing_days:utensilDays,furniture_packing_days:furnitureDays,materials};
   }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
@@ -561,7 +697,7 @@
     const quantity=number(document.getElementById("itemQuantity").value);
     const volume=number(document.getElementById("itemVolume").value);
     if(!description||quantity<=0||volume<0) return message(document.getElementById("quoteFormMessage"),"Selecione um item cadastrado e informe quantidade e volume.","error");
-    quoteItemsDraft.push({category,description,quantity,unit_volume_m3:volume});
+    quoteItemsDraft.push({category,description,quantity,unit_volume_m3:volume,source_row:selectedItem?.[2]||null});
     calculateOperationalEstimates(true);
     document.getElementById("itemPreset").value="";
     document.getElementById("itemVolume").value="0";
