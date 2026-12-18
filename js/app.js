@@ -94,6 +94,7 @@
     sidebar.classList.remove("open");
     mobileMenu.setAttribute("aria-expanded", "false");
     if (name === "clientes") loadClients();
+    if (name === "inicio") loadDashboard();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   navLinks.forEach(link => link.addEventListener("click", () => showPage(link.dataset.page)));
@@ -133,6 +134,7 @@
     document.getElementById("userRole").textContent = data.role === "owner" ? "Administrador" : data.role === "admin" ? "Gestor" : "Operador";
     document.getElementById("topAvatar").textContent = display.trim().slice(0, 2).toUpperCase();
     setSignedIn(user);
+    loadDashboard();
     return true;
   }
 
