@@ -2,34 +2,40 @@
 
 Painel interno de gestão da **Agostinho Transportes**.
 
+## Módulos disponíveis
+
+- **Visão geral:** indicadores de clientes, orçamentos, mudanças e propostas aprovadas; atividade recente.
+- **Clientes:** cadastro, consulta, busca, edição e exclusão.
+- **Orçamentos:** criação com cliente, origem/destino, data, valor, itens, quantidades e cubagem; acompanhamento de status; impressão/PDF pelo navegador.
+- **Calculadora:** composição editável de transporte, embalagem, adicionais e desconto.
+- **Cubagem e carga:** consolidação do volume estimado por orçamento e comparação com a capacidade informada do veículo.
+- **Mudanças:** agenda por orçamento, data/hora, identificação do veículo, equipe e observações; atualização do status.
+- **Configurações:** preferências da empresa salvas localmente no navegador.
+
 ## Estrutura
 
-- `index.html` — telas e estrutura da aplicação.
+- `index.html` — estrutura das telas.
 - `css/style.css` — identidade visual e layout responsivo.
-- `js/app.js` — login, navegação e cadastro de clientes.
-- `js/config.js` — URL do projeto Supabase e chave pública (publishable).
+- `js/app.js` — autenticação, navegação e módulos operacionais.
+- `js/config.js` — URL do Supabase e chave publishable.
 - `assets/` — recursos visuais.
 
-## Estado atual
+## Banco e segurança
 
-- Tela de login com usuário e senha.
-- Autenticação pelo Supabase.
-- Verificação de autorização em `public.company_members` antes de abrir o painel.
-- Cadastro, consulta, edição e exclusão de clientes.
-- As áreas de orçamentos, calculadora, cubagem/carga e configurações ainda precisam ser implementadas.
+O sistema usa Supabase Auth e as tabelas `company_members`, `clients`, `quotes`, `quote_items`, `moves` e `activity_history`. As tabelas de negócio têm RLS para limitar o acesso a membros ativos da empresa.
+
+- A chave publishable pode ficar no navegador; nunca coloque secret key ou service_role no repositório.
+- Senhas não são armazenadas em arquivos do GitHub.
+- Não cadastre dados reais até que o responsável da empresa valide o acesso, as permissões e os fluxos.
+- As configurações desta versão ficam no armazenamento local do navegador; ainda não sincronizam entre dispositivos.
+- A impressão do orçamento usa um modelo inicial genérico. Para ficar idêntica ao documento comercial da empresa, é necessário adaptar ao modelo original aprovado.
+- A calculadora é auxiliar: preços, descontos, equipe e capacidade devem ser conferidos pelo responsável antes de fechar uma proposta.
 
 ## Primeiro acesso
 
-A tela de login inclui **Primeiro acesso? Criar minha conta**. Use essa opção uma única vez para criar o primeiro administrador. O cadastro cria a conta no Supabase Auth e libera o primeiro membro como `owner`. Depois que a primeira conta existir, o cadastro inicial é bloqueado automaticamente; novos usuários precisam ser autorizados pelo administrador.
+A conta inicial é criada pela configuração de primeiro acesso e passa a ser bloqueada automaticamente quando já existe um usuário Auth. Novos usuários precisam ser provisionados pelo administrador com um fluxo administrativo seguro.
 
-O nome de usuário é convertido internamente para `usuario@agostinho.local`. Esse endereço é apenas um identificador de login e não recebe e-mails. A senha é escolhida diretamente na tela de configuração inicial.
-
-## Segurança
-
-- A chave publishable no `js/config.js` é própria para uso no navegador; nunca coloque uma chave `service_role` ou secret key no repositório.
-- As tabelas de negócio usam Row Level Security (RLS). A conta só deve acessar dados depois de ser adicionada como membro ativo.
-- Não cadastre dados reais de clientes até que o responsável confira o controle de acesso e os testes de autorização.
-- Não publique senhas, documentos, endereços ou dados pessoais neste repositório.
+O nome de usuário é convertido para `usuario@agostinho.local`, identificador interno que não recebe e-mails.
 
 ## Publicação
 
