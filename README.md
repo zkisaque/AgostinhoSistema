@@ -18,22 +18,11 @@ Painel interno de gestão da **Agostinho Transportes**.
 - Cadastro, consulta, edição e exclusão de clientes.
 - As áreas de orçamentos, calculadora, cubagem/carga e configurações ainda precisam ser implementadas.
 
-## Preparar o primeiro acesso
+## Primeiro acesso
 
-O login do site **não cria contas**. A conta precisa ser criada por um responsável autorizado no Supabase e depois liberada na tabela `company_members`.
+A tela de login inclui **Primeiro acesso? Criar minha conta**. Use essa opção uma única vez para criar o primeiro administrador. O cadastro cria a conta no Supabase Auth e libera o primeiro membro como `owner`. Depois que a primeira conta existir, o cadastro inicial é bloqueado automaticamente; novos usuários precisam ser autorizados pelo administrador.
 
-1. No Supabase, abra **Authentication → Users** e crie o usuário.
-2. O campo Usuário do site usa atualmente esta convenção: se o usuário for `nilson`, o identificador de autenticação correspondente será `nilson@agostinho.local`. A senha é definida diretamente no Supabase; não a coloque no GitHub nem a envie pelo chat.
-3. Como esse endereço é um identificador interno e não recebe e-mails, a conta precisa ser criada/confirmada pelo painel administrativo. Se o Supabase rejeitar o domínio `.local`, pare e escolha um endereço válido sob domínio controlado pela empresa antes de continuar.
-4. Copie o UUID do usuário criado.
-5. No SQL Editor do Supabase, execute o comando abaixo substituindo os valores de exemplo:
-
-```sql
-insert into public.company_members (user_id, full_name, role, is_active)
-values ('UUID_DO_USUARIO', 'Nome da pessoa', 'owner', true);
-```
-
-Use `owner` para o responsável principal, `admin` para gestor e `operator` para operador. Só autorize pessoas que realmente devam acessar os dados da empresa.
+O nome de usuário é convertido internamente para `usuario@agostinho.local`. Esse endereço é apenas um identificador de login e não recebe e-mails. A senha é escolhida diretamente na tela de configuração inicial.
 
 ## Segurança
 
