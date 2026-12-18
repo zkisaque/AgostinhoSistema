@@ -356,76 +356,90 @@
   });
   const extraPackagingNames=["Lonas","Colchonetes","Enchimento","Saco para colchão","Cantoneiras","Cantoneiras macias","Papelão para móveis","Caixas plásticas com tampa","Caixas de papelão","Sacos plásticos","Lacres","Etiquetas","Ferramentas","Estiletes","Caixas para televisão","Cabideiro sustentável","Cabideiro descartável","Carrinhos","Capas de sofá","Capas de colchão"];
   function paymentCalculations(base){
-    const rate=id=>Math.max(0,number(document.getElementById(id).value));
-    const cash=base*(1+rate("rateCash")/100), debit=base*(1+rate("rateDebit")/100), credit=base*(1+rate("rateCredit")/100), card=base*(1+rate("rateCardGeneral")/100);
-    const three=base*(1+rate("rate3x")/100), sixFree=base*(1+rate("rate6xFree")/100), six=sixFree*(1+rate("rate6xExtra")/100), twelve=six*(1+rate("rate12xExtra")/100);
-    const rows=[["À vista",cash,"Pagamento único"],["Débito",debit,"Pagamento único"],["Crédito à vista",credit,"Pagamento único"],["Cartão — taxa geral",card,"Conforme operadora"],["3x sem juros",three,"3 × "+money(three/3)],["6x sem juros",sixFree,"6 × "+money(sixFree/6)],["6x",six,"6 × "+money(six/6)],["12x",twelve,"12 × "+money(twelve/12)]];
-    const body=document.getElementById("paymentOptionsBody"); if(body)body.innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td><strong>'+money(r[1])+'</strong></td><td>'+r[2]+'</td></tr>').join("");
-    return {rates:{cash:rate("rateCash"),debit:rate("rateDebit"),credit:rate("rateCredit"),card_general:rate("rateCardGeneral"),three_installments:rate("rate3x"),six_no_interest:rate("rate6xFree"),six_extra:rate("rate6xExtra"),twelve_extra:rate("rate12xExtra")},options:rows.map(r=>({method:r[0],total:Number(r[1].toFixed(2)),installment:r[2]}))};
+    // Modalidades principais da planilha: W15 é o preço à vista.
+    const cash=base, debit=base*1.02, credit=base*1.05;
+    const three=base*1.1426, six=three*1.045, twelve=six*1.10;
+    const rows=[["À vista",cash,"Pagamento único"],["Débito",debit,"Pagamento único"],["Crédito à vista",credit,"Pagamento único"],["3x sem juros",three,"3 × "+money(three/3)],["6x sem juros",six,"6 × "+money(six/6)],["12x",twelve,"12 × "+money(twelve/12)]];
+    const body=document.getElementById("paymentOptionsBody");
+    if(body)body.innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td><strong>'+money(r[1])+'</strong></td><td>'+r[2]+'</td></tr>').join("");
+    return {rates:{cash:0,debit:2,credit:5,three_installments:14.26,six_extra_on_three:4.5,twelve_extra_on_six:10},options:rows.map(r=>({method:r[0],total:Number(r[1].toFixed(2)),installment:r[2]}))};
   }
   function quoteCostCalculation(){
-    const distance=number(document.getElementById("quoteDistance").value), efficiency=Math.max(.1,number(document.getElementById("fuelEfficiency").value)), fuelPrice=number(document.getElementById("fuelPrice").value), fuel=distance/efficiency*fuelPrice;
-    const helpers=number(document.getElementById("helperCountQuote").value), dailyRate=number(document.getElementById("helperRateQuote").value), organizers=number(document.getElementById("organizerCountQuote").value), organizerRate=number(document.getElementById("organizerRateQuote").value), labor=helpers*dailyRate+organizers*organizerRate;
+    const distance=number(document.getElementById("quoteDistance").value);
+    const carDistance=number(document.getElementById("carDistanceKm")?.value);
+    const fuel=distance/7.5*6.8, carFuel=carDistance/8*4.1;
+    const helpers=number(document.getElementById("helperCountQuote").value);
+    const organizers=number(document.getElementById("organizerCountQuote").value);
+    const mealsQty=number(document.getElementById("driverMealCost").value);
+    const tolls=number(document.getElementById("tollCost").value);
+    const freight=number(document.getElementById("freightCost").value);
+    const other=number(document.getElementById("otherCost").value);
+    const profit=number(document.getElementById("profitValue").value);
+    const mountCost=number(document.getElementById("mountCostQuote")?.value);
     const access={origin_floor:number(document.getElementById("originFloor").value),origin_elevator:document.getElementById("originElevator").value==="yes",destination_floor:number(document.getElementById("destinationFloor").value),destination_elevator:document.getElementById("destinationElevator").value==="yes"};
-    const meals=number(document.getElementById("driverMealCost").value), tolls=number(document.getElementById("tollCost").value), freight=number(document.getElementById("freightCost").value), materials=0;
-    const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Fitas"];
-    const packaging=packagingNames.map((name,i)=>{const quantity=number(document.getElementById("packQty"+(i<4?i:i+1)).value),price=number(document.getElementById("packPrice"+(i<4?i:i+1)).value);return {name,unit:i===0?(document.getElementById("packUnit0").value==="kg"?"kg":"unidade"):i===1?"m":i===3?"kg":i===4?"m":"unidade",quantity,unit_price:price,total:quantity*price};});
-    extraPackagingNames.forEach((name,i)=>{const quantity=number(document.getElementById("extraPackQty"+i).value),price=number(document.getElementById("extraPackPrice"+i).value);packaging.push({name,unit:"unidade",quantity,unit_price:price,total:quantity*price});});
-    const mantasUsed=document.getElementById("packUse4").value==="yes", packagingTotal=packaging.reduce((sum,item)=>sum+item.total,0), other=number(document.getElementById("otherCost").value);
     const operationalEstimates=calculateOperationalEstimates(false);
-    const subtotal=fuel+labor+meals+tolls+freight+materials+packagingTotal+other, profit=number(document.getElementById("profitValue").value), total=subtotal+profit, payments=paymentCalculations(total);
-    document.getElementById("packingTotal").textContent="Total de embalagens: "+money(packagingTotal);
-    document.getElementById("fuelEstimate").textContent="Combustível estimado: "+money(fuel)+" ("+(distance/efficiency).toFixed(1)+" litros)";
+    const packQty=id=>number(document.getElementById(id).value);
+    const N={
+      organizer:organizers*300, truck_fuel:fuel, tolls, helpers:helpers*225, car_fuel:carFuel,
+      food:mealsQty*30, freight, other, mantas:operationalEstimates.materials.mantas*0,
+      bubble:packQty("packQty1")*1, stretch:packQty("packQty0")*40,
+      tape:packQty("packQty5")*.062, furniture_cardboard:packQty("extraPackQty6")*2.25,
+      boxes:packQty("packQty2")*3.75, manilha:packQty("packQty3")*7, profit
+    };
+    const O=Object.fromEntries(Object.entries(N).map(([k,v])=>[k,v*1.075]));
+    const P=Object.fromEntries(Object.entries(N).map(([k,v])=>[k,v*1.1426]));
+    const Q=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,v*1.06]));
+    const transport=O.truck_fuel+O.tolls+O.car_fuel+O.freight;
+    const labor=O.helpers+O.food+O.other+O.profit+O.organizer;
+    const materials=O.bubble+O.stretch+O.tape+O.furniture_cardboard+O.boxes+O.manilha;
+    const total=transport+labor+mountCost+materials;
+    const prazoTransport=Q.truck_fuel+Q.tolls+Q.car_fuel+Q.freight;
+    const prazoLabor=Q.helpers+Q.food+Q.other+Q.profit+Q.organizer;
+    const prazoMaterials=Q.bubble+Q.stretch+Q.tape+Q.furniture_cardboard+Q.boxes+Q.manilha;
+    // Caminho alternativo da planilha: N18 omite N2 (organizer).
+    const N18=Object.entries(N).filter(([k])=>k!=="organizer").reduce((sum,[,v])=>sum+v,0);
+    const N20=N18*1.01995, N19=N20*1.14;
+    const payments=paymentCalculations(total);
+    document.getElementById("packingTotal").textContent="Total de embalagens: "+money(N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha);
+    document.getElementById("fuelEstimate").textContent="Combustível: caminhão "+money(fuel)+" + carro "+money(carFuel);
     const set=(id,value)=>document.getElementById(id).textContent=money(value);
-    set("sumFuel",fuel);set("sumHelpers",labor);set("sumMeals",meals);set("sumTolls",tolls);set("sumFreight",freight);set("sumMaterials",materials+packagingTotal);set("sumOther",other);set("sumSubtotal",subtotal);set("sumProfit",profit);
-    document.getElementById("quoteAmount").value=total.toFixed(2);document.getElementById("quoteAmountDisplay").textContent=money(total);
-    return {distance_km:distance,fuel_estimate:fuel,payments,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,access,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,helper_daily_rate:dailyRate,organizers,organizer_daily_rate:organizerRate,driver_meal:meals,labor,meals,tolls,freight,materials,packaging,mantas_used:mantasUsed,packaging_total:packagingTotal,operational_estimates:operationalEstimates,other,subtotal,profit_value:profit,profit,total,payment_rates:payments.rates,payment_options:payments.options}};
+    set("sumFuel",fuel+carFuel);set("sumHelpers",N.helpers+N.organizer);set("sumMeals",N.food);set("sumTolls",tolls);
+    set("sumFreight",freight);set("sumMaterials",N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha);
+    set("sumOther",other);set("sumSubtotal",transport+labor+materials+mountCost);set("sumProfit",profit);
+    document.getElementById("quoteAmount").value=total.toFixed(2);
+    document.getElementById("quoteAmountDisplay").textContent=money(total);
+    return {distance_km:distance,fuel_estimate:fuel+carFuel,payments,cost_breakdown:{vehicle:"truck",access,truck_km:distance,car_km:carDistance,truck_fuel:fuel,car_fuel:carFuel,helpers,helper_daily_rate:225,organizers,organizer_daily_rate:300,food_quantity:mealsQty,food_unit_price:30,meals:N.food,labor:N.helpers+N.organizer,tolls,freight,other,mount_cost:mountCost,materials:{bubble_m:packQty("packQty1"),stretch_kg:packQty("packQty0"),tape_m:packQty("packQty5"),furniture_cardboard:packQty("extraPackQty6"),boxes:packQty("packQty2"),manilha_kg:packQty("packQty3")},packaging_total:N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha,mantas_used:document.getElementById("packUse4").value==="yes",operational_estimates:operationalEstimates,subtotal:transport+labor+materials+mountCost,profit_value:profit,total,spreadsheet_calculations:{N,O,P,Q,N18,N20,N19,O18:N18*1.04,P18:N18*1.1426,Q18:N18*1.1426*1.04,transport_at_sight:transport,labor_at_sight:labor,montador:mountCost,materials_at_sight:materials,total_at_sight:total,prazo_transport:prazoTransport,prazo_labor:prazoLabor,prazo_materials:prazoMaterials,total_prazo:prazoTransport+prazoLabor+mountCost*1.06+prazoMaterials}}};
   }
   function calculateOperationalEstimates(applyToFields=false){
-    // Fórmulas transcritas da planilha MUDANÇA 2026:
-    // ajudantes da mudança = cubagem sem caixas * 0,2 (M5);
-    // organizers = caixas de papelão * 0,025 (M2);
-    // embalagem de utensílios = (caixas / 3,33) / 9 (Q22);
-    // embalagem de móveis = (cubagem de móveis / 1,25) / 9 (Q23).
     const isBoxItem=name=>/caixa.*papel[aã]o|^caixa grande$/i.test(String(name||"").trim());
     const boxes=quoteItemsDraft.filter(item=>isBoxItem(item.description)).reduce((sum,item)=>sum+number(item.quantity),0);
+    // I1: cubagem sem as duas categorias de caixas; sem arredondamento.
     const furnitureVolume=quoteItemsDraft.filter(item=>!isBoxItem(item.description)).reduce((sum,item)=>sum+number(item.quantity)*number(item.unit_volume_m3),0);
-    const moveHelpers=furnitureVolume>0?Math.ceil(furnitureVolume*0.2):0;
-    const organizers=boxes>0?Math.ceil(boxes/30):0;
-    const utensilHelpers=boxes>0?Math.ceil((boxes/3.33)/9):0;
-    const furnitureHelpers=furnitureVolume>0?Math.ceil((furnitureVolume/1.25)/9):0;
-    const materials={
-      mantas:furnitureVolume*2,
-      bubble:furnitureVolume*10+(((40/100)*boxes)*2.5),
-      stretchKg:furnitureVolume*0.3,
-      tapeMeters:furnitureVolume*100+(boxes*10),
-      cardboard:furnitureVolume*4,
-      boxes,
-      manilhaKg:((40/100)*boxes)*0.25
-    };
+    const moveHelpers=furnitureVolume*0.2;
+    const organizers=boxes*0.025;
+    const utensilDays=(boxes/3.33)/9;
+    const furnitureDays=(furnitureVolume/1.25)/9;
+    const materials={mantas:furnitureVolume*2,bubble:furnitureVolume*10+(((40/100)*boxes)*2.5),stretchKg:furnitureVolume*0.3,tapeMeters:furnitureVolume*100+(boxes*10),cardboard:furnitureVolume*4,boxes,manilhaKg:((40/100)*boxes)*0.25};
     if(applyToFields){
-      // Quantidades pré-preenchidas: o usuário continua podendo editar cada campo.
       document.getElementById("helperCountQuote").value=moveHelpers;
       document.getElementById("organizerCountQuote").value=organizers;
       document.getElementById("packUnit0").value="kg";
       document.getElementById("packQtyLabel0").firstChild.textContent="Quilos (kg)";
       document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
-      document.getElementById("packQty0").step="0.1";
-      document.getElementById("packQty0").value=materials.stretchKg.toFixed(1);
+      document.getElementById("packQty0").step="0.01";document.getElementById("packQty0").value=materials.stretchKg;
       document.getElementById("packQtyLabel1").firstChild.textContent="Metros";
       document.getElementById("packPriceLabel1").firstChild.textContent="Preço por metro (R$)";
-      document.getElementById("packQty1").step="1";
-      document.getElementById("packQty1").value=Math.ceil(materials.bubble);
-      document.getElementById("packQty2").value=Math.ceil(materials.boxes);
-      document.getElementById("packQty3").value=materials.manilhaKg.toFixed(1);
+      document.getElementById("packQty1").step="0.01";document.getElementById("packQty1").value=materials.bubble;
+      document.getElementById("packQty2").value=materials.boxes;
+      document.getElementById("packQty3").value=materials.manilhaKg;
       document.getElementById("packQtyLabel5").firstChild.textContent="Metros";
       document.getElementById("packPriceLabel5").firstChild.textContent="Preço por metro (R$)";
-      document.getElementById("packQty5").value=Math.ceil(materials.tapeMeters);
-      document.getElementById("extraPackQty6").value=Math.ceil(materials.cardboard);
+      document.getElementById("packQty5").step="0.01";document.getElementById("packQty5").value=materials.tapeMeters;
+      document.getElementById("extraPackQty6").value=materials.cardboard;
     }
-    document.getElementById("packingHelpersHint").textContent="Embalagem de utensílios: "+utensilHelpers+" ajudante(s). Embalagem de móveis: "+furnitureHelpers+" ajudante(s).";
-    document.getElementById("organizerEstimateHint").textContent=boxes+" caixa(s) consideradas; estimativa de "+organizers+" organizer(s).";
-    return {boxes,furniture_volume_m3:furnitureVolume,move_helpers:moveHelpers,organizers,utensil_packing_helpers:utensilHelpers,furniture_packing_helpers:furnitureHelpers,materials};
+    document.getElementById("packingHelpersHint").textContent="Tempo de embalagem: caixas "+utensilDays.toFixed(3)+" dia(s); móveis "+furnitureDays.toFixed(3)+" dia(s).";
+    document.getElementById("organizerEstimateHint").textContent=boxes+" caixa(s) consideradas; fórmula: caixas × 0,025 = "+organizers+" organizer(s).";
+    return {boxes,furniture_volume_m3:furnitureVolume,move_helpers:moveHelpers,organizers,utensil_packing_days:utensilDays,furniture_packing_days:furnitureDays,materials};
   }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
@@ -436,7 +450,7 @@
     calculateOperationalEstimates(true);
     quoteCostCalculation();
   }
-  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","freightCost","otherCost","profitValue",... [0,1,2,3,5].flatMap(i=>["packQty"+i,"packPrice"+i]),...["extraPackQty0","extraPackPrice0","extraPackQty1","extraPackPrice1","extraPackQty2","extraPackPrice2","extraPackQty3","extraPackPrice3","extraPackQty4","extraPackPrice4","extraPackQty5","extraPackPrice5","extraPackQty6","extraPackPrice6","extraPackQty7","extraPackPrice7","extraPackQty8","extraPackPrice8","extraPackQty9","extraPackPrice9","extraPackQty10","extraPackPrice10","extraPackQty11","extraPackPrice11","extraPackQty12","extraPackPrice12","extraPackQty13","extraPackPrice13","extraPackQty14","extraPackPrice14","extraPackQty15","extraPackPrice15","extraPackQty16","extraPackPrice16","extraPackQty17","extraPackPrice17","extraPackQty18","extraPackPrice18","extraPackQty19","extraPackPrice19"],...["rateCash","rateDebit","rateCredit","rateCardGeneral","rate3x","rate6xFree","rate6xExtra","rate12xExtra"]];
+  const costInputs=["quoteDistance","carDistanceKm","mountCostQuote","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","freightCost","otherCost","profitValue",... [0,1,2,3,5].flatMap(i=>["packQty"+i,"packPrice"+i]),...["extraPackQty0","extraPackPrice0","extraPackQty1","extraPackPrice1","extraPackQty2","extraPackPrice2","extraPackQty3","extraPackPrice3","extraPackQty4","extraPackPrice4","extraPackQty5","extraPackPrice5","extraPackQty6","extraPackPrice6","extraPackQty7","extraPackPrice7","extraPackQty8","extraPackPrice8","extraPackQty9","extraPackPrice9","extraPackQty10","extraPackPrice10","extraPackQty11","extraPackPrice11","extraPackQty12","extraPackPrice12","extraPackQty13","extraPackPrice13","extraPackQty14","extraPackPrice14","extraPackQty15","extraPackPrice15","extraPackQty16","extraPackPrice16","extraPackQty17","extraPackPrice17","extraPackQty18","extraPackPrice18","extraPackQty19","extraPackPrice19"],...["rateCash","rateDebit","rateCredit","rateCardGeneral","rate3x","rate6xFree","rate6xExtra","rate12xExtra"]];
   costInputs.forEach(id=>document.getElementById(id).addEventListener("input",quoteCostCalculation));
   document.getElementById("packUnit0").addEventListener("change",()=>{const kg=document.getElementById("packUnit0").value==="kg";document.getElementById("packQtyLabel0").firstChild.textContent=kg?"Quilos (kg)":"Quantidade";document.getElementById("packPriceLabel0").firstChild.textContent=kg?"Preço por kg (R$)":"Preço por unidade (R$)";document.getElementById("packQty0").step=kg?"0.1":"1";quoteCostCalculation();});
   document.getElementById("fuelVehicle").addEventListener("change",()=>{
@@ -467,7 +481,7 @@
     document.getElementById("destinationFloor").value="0";
     document.getElementById("destinationElevator").value="yes";
     document.getElementById("helperCountQuote").value="0";
-    document.getElementById("helperRateQuote").value="200";
+    document.getElementById("helperRateQuote").value="225";
     document.getElementById("organizerCountQuote").value="0";
     document.getElementById("organizerRateQuote").value="300";
     document.getElementById("packUnit0").value="kg";
@@ -480,12 +494,14 @@
     document.getElementById("packQtyLabel5").firstChild.textContent="Metros";
     document.getElementById("packPriceLabel5").firstChild.textContent="Preço por metro (R$)";
     document.getElementById("packUse4").value="no";
-    document.getElementById("driverMealCost").value="30";
+    document.getElementById("driverMealCost").value="1";
     document.getElementById("tollCost").value="0";
     document.getElementById("freightCost").value="0";
     document.getElementById("otherCost").value="0";
     document.getElementById("profitValue").value="0";
-    [0,1,2,3,5].forEach(i=>{document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value="0";});
+    [0,1,2,3,5].forEach(i=>{document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value=({0:"40",1:"1",2:"3.75",3:"7",5:"0.062"})[i];});
+    document.getElementById("extraPackPrice6").value="2.25";
+    document.getElementById("carDistanceKm").value="0";document.getElementById("mountCostQuote").value="0";
     document.getElementById("extraPackQty0").value="0";
     document.getElementById("extraPackPrice0").value="0";
     document.getElementById("extraPackQty1").value="0";
