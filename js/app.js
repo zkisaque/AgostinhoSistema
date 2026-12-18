@@ -324,7 +324,7 @@
     const dailyRate=number(document.getElementById("helperRateQuote").value);
     const extraRate=number(document.getElementById("helperExtraRate").value);
     const helperExtra=Math.max(0,hours-8)*extraRate*helpers;
-    const labor=helpers*dailyRate+helperExtra;
+    const labor=helpers*dailyRate+helperExtra;\n    const access={origin_floor:number(document.getElementById("originFloor").value),origin_elevator:document.getElementById("originElevator").value==="yes",destination_floor:number(document.getElementById("destinationFloor").value),destination_elevator:document.getElementById("destinationElevator").value==="yes",internal_carry_distance_m:number(document.getElementById("carryDistance").value)};
     const meals=helpers*number(document.getElementById("helperMealRate").value)+number(document.getElementById("driverMealCost").value);
     const tolls=number(document.getElementById("tollCost").value);
     const materials=number(document.getElementById("materialsCost").value);
@@ -338,7 +338,7 @@
     set("sumFuel",fuel);set("sumHelpers",labor);set("sumMeals",meals);set("sumTolls",tolls);set("sumMaterials",materials);set("sumOther",other);set("sumSubtotal",subtotal);set("sumProfit",profit);
     document.getElementById("quoteAmount").value=total.toFixed(2);
     document.getElementById("quoteAmountDisplay").textContent=money(total);
-    return {distance_km:distance,fuel_estimate:fuel,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,hours,helper_daily_rate:dailyRate,helper_extra_rate:extraRate,helper_meal_rate:number(document.getElementById("helperMealRate").value),driver_meal:number(document.getElementById("driverMealCost").value),labor,meals,tolls,materials,other,subtotal,profit_percent:number(document.getElementById("profitPercent").value),profit,total}};
+    return {distance_km:distance,fuel_estimate:fuel,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,access,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,hours,helper_daily_rate:dailyRate,helper_extra_rate:extraRate,helper_meal_rate:number(document.getElementById("helperMealRate").value),driver_meal:number(document.getElementById("driverMealCost").value),labor,meals,tolls,materials,other,subtotal,profit_percent:number(document.getElementById("profitPercent").value),profit,total}};
   }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
@@ -378,7 +378,7 @@
     document.getElementById("fuelVehicle").value="truck";
     document.getElementById("fuelEfficiency").value="7.5";
     document.getElementById("fuelPrice").value="6.80";
-    document.getElementById("helperCountQuote").value="0";
+    document.getElementById("originFloor").value="0";\n    document.getElementById("originElevator").value="yes";\n    document.getElementById("destinationFloor").value="0";\n    document.getElementById("destinationElevator").value="yes";\n    document.getElementById("carryDistance").value="0";\n    document.getElementById("helperCountQuote").value="0";
     document.getElementById("helperHoursQuote").value="6";
     document.getElementById("helperRateQuote").value="70";
     document.getElementById("helperExtraRate").value="10";
