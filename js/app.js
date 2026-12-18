@@ -327,7 +327,6 @@
     const selected=document.getElementById("itemPreset").value;
     if(selected!==""){
       document.getElementById("itemVolume").value=catalogItemsFor(category)[Number(selected)][1];
-      document.getElementById("itemCustomName").value="";
     }
   }
   document.getElementById("itemCategory").addEventListener("change",refreshItemPresets);
