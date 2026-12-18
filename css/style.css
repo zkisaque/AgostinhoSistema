@@ -61,3 +61,10 @@
 .client-form-card{margin-bottom:16px}.client-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}.client-form label{display:grid;gap:7px}.client-form .field-wide{grid-column:1/-1}.client-form textarea{resize:vertical}.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px}.secondary-button{background:#edf1f6;color:#47546a}.client-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.client-toolbar h3{margin:0;font-size:15px}.client-toolbar p{margin:5px 0 0;color:var(--muted);font-size:11px}.client-toolbar input{max-width:330px}
 .table-wrap{overflow-x:auto}.data-table{width:100%;border-collapse:collapse;text-align:left;min-width:650px}.data-table th{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#8a95a5;padding:12px 10px;border-bottom:1px solid var(--line)}.data-table td{font-size:12px;padding:13px 10px;border-bottom:1px solid #f0f2f5;color:#586579}.data-table td strong{color:#26344a}.empty-cell{text-align:center!important;color:#929baa!important;padding:28px!important}.row-actions{white-space:nowrap}.table-action{border:0;background:transparent;color:#3769a8;font:700 11px "DM Sans",sans-serif;cursor:pointer;padding:5px 7px}.table-action.danger{color:#bd5555}
 @media(max-width:700px){.auth-card{padding:26px 22px}.client-form{grid-template-columns:1fr}.client-form .field-wide,.form-actions{grid-column:1}.client-toolbar{align-items:stretch;flex-direction:column}.client-toolbar input{max-width:none}}
+
+.auth-toggle{width:100%;margin-top:12px;min-height:42px}
+#setupForm{margin-top:22px;padding-top:20px;border-top:1px solid #e8edf3}
+#setupForm h2{font-size:20px;color:var(--ink);margin:0 0 8px}
+#setupForm .text-button{border:0;background:none;color:#53647c;font:600 12px "DM Sans",sans-serif;padding:10px;cursor:pointer}
+.secondary-button{border:1px solid #dfe5ed;background:#fff;color:#263b59;border-radius:8px;padding:10px 14px;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+.secondary-button:hover{background:#f6f8fb}
