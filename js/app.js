@@ -530,6 +530,7 @@
     const N18=Object.entries(N).filter(([k])=>k!=="organizer").reduce((sum,[,v])=>sum+v,0);
     const N20=N18*1.01995, N19=N20*1.14;
     const O18=N18*1.04, P18=N18*1.1426, Q18=P18*1.04;
+    const debit=total*1.02, credit=total*1.05, three=total*1.1426, six=three*1.045, twelve=six*1.10;
     const payments=paymentCalculations(total,{N20,N19,O18,P18,Q18});
     document.getElementById("packingTotal").textContent="Total de embalagens: "+money(N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha);
     document.getElementById("fuelEstimate").textContent="Combustível: caminhão "+money(fuel)+" + carro "+money(carFuel);
