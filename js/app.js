@@ -54,7 +54,7 @@
     authScreen.hidden = !!user;
     appShell.hidden = !user;
     if (user) {
-      const display = user.user_metadata?.full_name || user.email || "Usuário";
+      const display = user.user_metadata?.full_name || (user.email || "Usuário").split("@")[0];
       document.getElementById("userDisplay").textContent = display;
       document.getElementById("userRole").textContent = "Conta autorizada";
       document.getElementById("topAvatar").textContent = display.trim().slice(0, 2).toUpperCase();
@@ -72,7 +72,7 @@
       message(loginMessage, "Sua conta ainda não foi autorizada pela administração da empresa.", "error");
       return false;
     }
-    const display = data.full_name || user.email || "Usuário";
+    const display = data.full_name || (user.email || "Usuário").split("@")[0];
     document.getElementById("userDisplay").textContent = display;
     document.getElementById("userRole").textContent = data.role === "owner" ? "Administrador" : data.role === "admin" ? "Gestor" : "Operador";
     document.getElementById("topAvatar").textContent = display.trim().slice(0, 2).toUpperCase();
@@ -86,8 +86,9 @@
     loginButton.disabled = true;
     loginButton.textContent = "Entrando...";
     message(loginMessage, "Verificando acesso...");
-    const email = document.getElementById("loginEmail").value.trim();
+    const username = document.getElementById("loginUsername").value.trim().toLowerCase();
     const password = document.getElementById("loginPassword").value;
+    const email = username + "@agostinho.local";
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error) {
       message(loginMessage, "Não foi possível entrar. Confira o e-mail e a senha.", "error");
