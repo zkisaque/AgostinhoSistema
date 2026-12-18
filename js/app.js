@@ -573,7 +573,7 @@
       document.getElementById("packQtyLabel0").firstChild.textContent="Quilos (kg)";
       document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
       document.getElementById("packQty0").step="0.01";document.getElementById("packQty0").value=materials.stretchKg;
-      if(!document.getElementById("packQty4").dataset.userEdited)if(!document.getElementById("packQty4").dataset.userEdited)document.getElementById("packQty4").value=materials.mantas;
+      if(!document.getElementById("packQty4").dataset.userEdited)document.getElementById("packQty4").value=materials.mantas;
       document.getElementById("packQtyLabel1").firstChild.textContent="Metros";
       document.getElementById("packPriceLabel1").firstChild.textContent="Preço por metro (R$)";
       document.getElementById("packQty1").step="0.01";document.getElementById("packQty1").value=materials.bubble;
