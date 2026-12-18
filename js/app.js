@@ -53,12 +53,8 @@
     currentUser = user;
     authScreen.hidden = !!user;
     appShell.hidden = !user;
-    if (user) {
-      const display = user.user_metadata?.full_name || (user.email || "Usuário").split("@")[0];
-      document.getElementById("userDisplay").textContent = display;
-      document.getElementById("userRole").textContent = "Conta autorizada";
-      document.getElementById("topAvatar").textContent = display.trim().slice(0, 2).toUpperCase();
-    }
+    // O nome e o perfil são definidos por verifyMembership usando company_members.
+    // Não sobrescrever aqui o nome completo nem a função já carregados do banco.
   }
 
   async function verifyMembership(user) {
@@ -88,22 +84,30 @@
     message(loginMessage, "Verificando acesso...");
     const username = document.getElementById("loginUsername").value.trim().toLowerCase();
     const password = document.getElementById("loginPassword").value;
-    const email = username + "@agostinho.local";
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
-    if (error) {
-      message(loginMessage, "Não foi possível entrar. Confira o e-mail e a senha.", "error");
-    } else {
-      try {
-        const allowed = await verifyMembership(data.user);
-        if (allowed) message(loginMessage, "");
-      } catch (membershipError) {
-        await client.auth.signOut();
-        setSignedIn(null);
-        message(loginMessage, "Não foi possível validar a autorização desta conta. Tente novamente.", "error");
-      }
+    if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
+      message(loginMessage, "Use um usuário de 3 a 40 caracteres: letras, números, ponto, hífen ou sublinhado.", "error");
+      loginButton.disabled = false;
+      loginButton.innerHTML = 'Entrar no sistema <span>→</span>';
+      return;
     }
-    loginButton.disabled = false;
-    loginButton.innerHTML = 'Entrar no sistema <span>→</span>';
+    try {
+      // Convenção atual: o usuário "nome" corresponde ao e-mail interno "nome@agostinho.local".
+      const email = username + "@agostinho.local";
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error || !data.user) {
+        message(loginMessage, "Não foi possível entrar. Confira usuário e senha.", "error");
+        return;
+      }
+      const allowed = await verifyMembership(data.user);
+      if (allowed) message(loginMessage, "");
+    } catch (_) {
+      await client.auth.signOut();
+      setSignedIn(null);
+      message(loginMessage, "Falha ao validar o acesso. Confira sua conexão e tente novamente.", "error");
+    } finally {
+      loginButton.disabled = false;
+      loginButton.innerHTML = 'Entrar no sistema <span>→</span>';
+    }
   });
 
   logoutButton.addEventListener("click", async () => {
