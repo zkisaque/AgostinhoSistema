@@ -369,7 +369,7 @@
     const access={origin_floor:number(document.getElementById("originFloor").value),origin_elevator:document.getElementById("originElevator").value==="yes",destination_floor:number(document.getElementById("destinationFloor").value),destination_elevator:document.getElementById("destinationElevator").value==="yes"};
     const meals=number(document.getElementById("driverMealCost").value), tolls=number(document.getElementById("tollCost").value), freight=number(document.getElementById("freightCost").value), materials=0;
     const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Fitas"];
-    const packaging=packagingNames.map((name,i)=>{const quantity=number(document.getElementById("packQty"+(i<4?i:i+1)).value),price=number(document.getElementById("packPrice"+(i<4?i:i+1)).value);return {name,unit:i===0?(document.getElementById("packUnit0").value==="kg"?"kg":"unidade"):i===3?"kg":i===4?"m":"unidade",quantity,unit_price:price,total:quantity*price};});
+    const packaging=packagingNames.map((name,i)=>{const quantity=number(document.getElementById("packQty"+(i<4?i:i+1)).value),price=number(document.getElementById("packPrice"+(i<4?i:i+1)).value);return {name,unit:i===0?(document.getElementById("packUnit0").value==="kg"?"kg":"unidade"):i===1?"m":i===3?"kg":i===4?"m":"unidade",quantity,unit_price:price,total:quantity*price};});
     extraPackagingNames.forEach((name,i)=>{const quantity=number(document.getElementById("extraPackQty"+i).value),price=number(document.getElementById("extraPackPrice"+i).value);packaging.push({name,unit:"unidade",quantity,unit_price:price,total:quantity*price});});
     const mantasUsed=document.getElementById("packUse4").value==="yes", packagingTotal=packaging.reduce((sum,item)=>sum+item.total,0), other=number(document.getElementById("otherCost").value);
     const operationalEstimates=calculateOperationalEstimates(false);
@@ -412,6 +412,9 @@
       document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
       document.getElementById("packQty0").step="0.1";
       document.getElementById("packQty0").value=materials.stretchKg.toFixed(1);
+      document.getElementById("packQtyLabel1").firstChild.textContent="Metros";
+      document.getElementById("packPriceLabel1").firstChild.textContent="Preço por metro (R$)";
+      document.getElementById("packQty1").step="1";
       document.getElementById("packQty1").value=Math.ceil(materials.bubble);
       document.getElementById("packQty2").value=Math.ceil(materials.boxes);
       document.getElementById("packQty3").value=materials.manilhaKg.toFixed(1);
@@ -471,6 +474,9 @@
     document.getElementById("packQtyLabel0").firstChild.textContent="Quilos (kg)";
     document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
     document.getElementById("packQty0").step="0.1";
+    document.getElementById("packQtyLabel1").firstChild.textContent="Metros";
+    document.getElementById("packPriceLabel1").firstChild.textContent="Preço por metro (R$)";
+    document.getElementById("packQty1").step="1";
     document.getElementById("packQtyLabel5").firstChild.textContent="Metros";
     document.getElementById("packPriceLabel5").firstChild.textContent="Preço por metro (R$)";
     document.getElementById("packUse4").value="no";
