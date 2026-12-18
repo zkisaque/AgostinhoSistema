@@ -134,19 +134,3 @@
 @media(max-width:900px){.extra-packing-grid,.payment-rates-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.extra-packing-grid,.payment-rates-grid{grid-template-columns:1fr}}
 
-/* Estimativas operacionais baseadas nas fórmulas e tabelas da planilha */
-.estimate-panel{margin:14px 0 4px;padding:17px;background:#f7f9fc;border:1px solid #e2e8f0;border-radius:11px}
-.estimate-inputs{margin-top:0}
-.estimate-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.estimate-results>div{padding:13px;background:#fff;border:1px solid #e5eaf0;border-radius:9px;display:grid;gap:6px}
-.estimate-results span{font-size:12px;color:#657287}
-.estimate-results strong{font-size:20px;color:#172943}
-.estimate-results small{font-size:10px;line-height:1.45;color:#8994a4}
-.estimate-materials{margin-top:16px;padding-top:14px;border-top:1px solid #e3e9f0}
-.estimate-materials>strong{font-size:13px;color:#26364e}
-.estimate-materials-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:10px 0 14px}
-.estimate-materials-list span{font-size:12px;color:#5c6a7e}
-.estimate-materials-list b{color:#26364e}
-.estimate-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
-.estimate-footnote{font-size:11px;line-height:1.6;color:#7d8999;margin:12px 0 0}
-@media(max-width:700px){.estimate-results{grid-template-columns:1fr}.estimate-materials-list{grid-template-columns:1fr}.estimate-actions{display:grid}.estimate-actions button{width:100%}}
