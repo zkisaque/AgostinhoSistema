@@ -6,7 +6,7 @@ Painel interno de gestão da **Agostinho Transportes**.
 
 - **Visão geral:** indicadores de clientes, orçamentos, mudanças e propostas aprovadas; atividade recente.
 - **Clientes:** cadastro, consulta, busca, edição e exclusão.
-- **Orçamentos:** criação com cliente, origem/destino, data, valor, itens, quantidades e cubagem; acompanhamento de status; impressão/PDF pelo navegador.
+- **Orçamentos:** editor integrado em formato de planilha simplificada, com catálogo inicial de itens por categoria, quantidade e cubagem automática; cálculo de combustível, mão de obra, alimentação, pedágios, materiais, outros custos e margem; resumo do valor final, distância e impressão/PDF pelo navegador.
 - **Calculadora:** composição editável de transporte, embalagem, adicionais e desconto.
 - **Cubagem e carga:** consolidação do volume estimado por orçamento e comparação com a capacidade informada do veículo.
 - **Mudanças:** agenda por orçamento, data/hora, identificação do veículo, equipe e observações; atualização do status.
@@ -29,7 +29,8 @@ O sistema usa Supabase Auth e as tabelas `company_members`, `clients`, `quotes`,
 - Não cadastre dados reais até que o responsável da empresa valide o acesso, as permissões e os fluxos.
 - As configurações desta versão ficam no armazenamento local do navegador; ainda não sincronizam entre dispositivos.
 - A impressão do orçamento usa um modelo inicial genérico. Para ficar idêntica ao documento comercial da empresa, é necessário adaptar ao modelo original aprovado.
-- A calculadora é auxiliar: preços, descontos, equipe e capacidade devem ser conferidos pelo responsável antes de fechar uma proposta.
+- A distância é conferida no Google Maps e informada manualmente; o consumo de combustível é estimado com km, eficiência e preço por litro configuráveis. Não há cálculo automático de rota nesta versão.
+- Os valores iniciais de referência da planilha (combustível, diárias, refeições e hora extra) são editáveis. A equipe e os custos devem ser confirmados pelo responsável antes de fechar uma proposta.
 
 ## Primeiro acesso
 
