@@ -103,6 +103,8 @@
     const isOpen = sidebar.classList.toggle("open");
     mobileMenu.setAttribute("aria-expanded", String(isOpen));
   });
+  document.addEventListener("focusin",event=>{const input=event.target;if(input instanceof HTMLInputElement&&input.type==="number"&&input.value==="0")input.value="";});
+  document.addEventListener("focusout",event=>{const input=event.target;if(input instanceof HTMLInputElement&&input.type==="number"&&input.value==="")input.value="0";});
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       sidebar.classList.remove("open");
@@ -366,8 +368,8 @@
     const meals=number(document.getElementById("driverMealCost").value);
     const tolls=number(document.getElementById("tollCost").value);
     const materials=0;
-    const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Mantas","Fitas","Papelão"];
-    const packaging=packagingNames.map((name,i)=>({name,unit:i===0?document.getElementById("packUnit0").value:"unidade",quantity:number(document.getElementById("packQty"+i).value),unit_price:number(document.getElementById("packPrice"+i).value),total:number(document.getElementById("packQty"+i).value)*number(document.getElementById("packPrice"+i).value)}));
+    const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Mantas","Fitas"];
+    const packaging=packagingNames.map((name,i)=>{const enabled=i!==4||document.getElementById("packUse4").checked;const quantity=enabled?number(document.getElementById("packQty"+i).value):0;return {name,unit:(i===0||i===3)?document.getElementById("packUnit"+i).value:"unidade",quantity,unit_price:number(document.getElementById("packPrice"+i).value),total:quantity*number(document.getElementById("packPrice"+i).value)};});
     const packagingTotal=packaging.reduce((sum,item)=>sum+item.total,0);
     const other=number(document.getElementById("otherCost").value);
     const subtotal=fuel+labor+meals+tolls+materials+packagingTotal+other;
@@ -390,9 +392,11 @@
     document.getElementById("quoteVolumeTotal").innerHTML="<span>VOLUME TOTAL DA MUDANÇA</span><strong>"+total.toFixed(3).replace(".",",")+" m³</strong>";
     quoteCostCalculation();
   }
-  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","otherCost","profitValue",...Array.from({length:7},(_,i)=>["packQty"+i,"packPrice"+i]).flat()];
+  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","otherCost","profitValue",...Array.from({length:6},(_,i)=>["packQty"+i,"packPrice"+i]).flat()];
   costInputs.forEach(id=>document.getElementById(id).addEventListener("input",quoteCostCalculation));
-  document.getElementById("packUnit0").addEventListener("change",()=>{const kg=document.getElementById("packUnit0").value==="kg";document.getElementById("packQtyLabel0").firstChild.textContent=kg?"Quilos (kg)":"Quantidade";document.getElementById("packPriceLabel0").firstChild.textContent=kg?"Preço por kg (R$)":"Preço por unidade (R$)";document.getElementById("packQty0").step="1";quoteCostCalculation();});
+  function updatePackagingUnit(index){const kg=document.getElementById("packUnit"+index).value==="kg";document.getElementById("packQtyLabel"+index).firstChild.textContent=kg?"Quilos (kg)":"Quantidade";document.getElementById("packPriceLabel"+index).firstChild.textContent=kg?"Preço por kg (R$)":"Preço por unidade (R$)";document.getElementById("packQty"+index).step=kg?"0.1":"1";quoteCostCalculation();}
+  [0,3].forEach(index=>document.getElementById("packUnit"+index).addEventListener("change",()=>updatePackagingUnit(index)));
+  document.getElementById("packUse4").addEventListener("change",()=>{document.getElementById("packQty4").disabled=!document.getElementById("packUse4").checked;document.getElementById("packPrice4").disabled=!document.getElementById("packUse4").checked;quoteCostCalculation();});
   document.getElementById("fuelVehicle").addEventListener("change",()=>{
     const truck=document.getElementById("fuelVehicle").value==="truck";
     document.getElementById("fuelEfficiency").value=truck?"7.5":"8";
@@ -425,14 +429,16 @@
     document.getElementById("organizerCountQuote").value="0";
     document.getElementById("organizerRateQuote").value="0";
     document.getElementById("packUnit0").value="unidade";
-    document.getElementById("packQtyLabel0").firstChild.textContent="Quantidade";
-    document.getElementById("packPriceLabel0").firstChild.textContent="Preço por unidade (R$)";
-    document.getElementById("packQty0").step="1";
+    document.getElementById("packUnit3").value="unidade";
+    updatePackagingUnit(0);updatePackagingUnit(3);
+    document.getElementById("packUse4").checked=false;
+    document.getElementById("packQty4").disabled=true;
+    document.getElementById("packPrice4").disabled=true;
     document.getElementById("driverMealCost").value="30";
     document.getElementById("tollCost").value="0";
     document.getElementById("otherCost").value="0";
     document.getElementById("profitValue").value="0";
-    for(let i=0;i<7;i++){document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value="0";}
+    for(let i=0;i<6;i++){document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value="0";}
     quoteItemsDraft=[];
     refreshItemPresets();
     updateRouteLink();
@@ -469,7 +475,7 @@
     const term=(document.getElementById("quoteSearch").value||"").trim().toLocaleLowerCase("pt-BR");
     const filtered=quotesCache.filter(q=>String(q.quote_number).includes(term)||(q.clients?.name||"").toLocaleLowerCase("pt-BR").includes(term));
     document.getElementById("quoteCount").textContent=quotesCache.length+" orçamento(s)";
-    document.getElementById("quotesTableBody").innerHTML=filtered.length?filtered.map(q=>'<tr><td><strong>#'+q.quote_number+'</strong></td><td>'+escapeHtml(q.clients?.name||"—")+'</td><td>'+dateBR(q.planned_date)+'</td><td>'+number(q.estimated_volume_m3).toFixed(2)+' m³</td><td>'+money(q.total_amount)+'</td><td><select class="quote-status" data-status-id="'+q.id+'" aria-label="Status do orçamento">'+["draft","sent","approved","rejected","expired","cancelled"].map(s=>'<option value="'+s+'" '+(q.status===s?"selected":"")+'>'+quoteStatusLabel(s)+'</option>').join("")+'</select></td><td class="row-actions"><button class="table-action" data-print-quote="'+q.id+'">PDF cliente</button><button class="table-action" data-print-internal="'+q.id+'">PDF interno</button><button class="table-action" data-schedule-quote="'+q.id+'">Agendar</button></td></tr>').join(""):'<tr><td colspan="7" class="empty-cell">Nenhum orçamento cadastrado.</td></tr>';
+    document.getElementById("quotesTableBody").innerHTML=filtered.length?filtered.map(q=>'<tr><td><strong>#'+q.quote_number+'</strong></td><td>'+escapeHtml(q.clients?.name||"—")+'</td><td>'+dateBR(q.planned_date)+'</td><td>'+number(q.estimated_volume_m3).toFixed(2)+' m³</td><td>'+money(q.total_amount)+'</td><td><select class="quote-status" data-status-id="'+q.id+'" aria-label="Status do orçamento">'+["draft","sent","approved","rejected","expired","cancelled"].map(s=>'<option value="'+s+'" '+(q.status===s?"selected":"")+'>'+quoteStatusLabel(s)+'</option>').join("")+'</select></td><td class="row-actions"><button class="table-action" data-print-quote="'+q.id+'">PDF cliente</button><button class="table-action" data-print-internal="'+q.id+'">PDF interno</button><button class="table-action" data-schedule-quote="'+q.id+'">Agendar</button><button class="table-action danger" data-delete-quote="'+q.id+'">Excluir</button></td></tr>').join(""):'<tr><td colspan="7" class="empty-cell">Nenhum orçamento cadastrado.</td></tr>';
     refreshQuoteClientOptions();
     renderLoadPlanning();
   }
@@ -523,8 +529,10 @@
     const printId=event.target.dataset.printQuote;
     const internalId=event.target.dataset.printInternal;
     const scheduleId=event.target.dataset.scheduleQuote;
+    const deleteId=event.target.dataset.deleteQuote;
     if(printId){const q=quotesCache.find(x=>x.id===printId);if(q)printQuote(q,false);}
     if(internalId){const q=quotesCache.find(x=>x.id===internalId);if(q)printQuote(q,true);}
+    if(deleteId){const q=quotesCache.find(x=>x.id===deleteId);if(q&&window.confirm("Excluir o orçamento #"+q.quote_number+" de "+(q.clients?.name||"cliente")+"? Os itens da proposta também serão excluídos. A agenda da mudança será mantida, mas ficará sem vínculo com este orçamento.")){(async()=>{const {error}=await client.from("quotes").delete().eq("id",deleteId);if(error){message(document.getElementById("quotesMessage"),"Não foi possível excluir o orçamento. Verifique as permissões e tente novamente.","error");return;}await logActivity("Orçamento excluído",{numero:q.quote_number,cliente:q.clients?.name||""});message(document.getElementById("quotesMessage"),"Orçamento #"+q.quote_number+" excluído.","success");await loadQuotes();})().catch(()=>message(document.getElementById("quotesMessage"),"Falha ao excluir o orçamento.","error"));}}
     if(scheduleId){document.getElementById("moveQuote").value=scheduleId;document.getElementById("page-carga").scrollIntoView({behavior:"smooth"});showPage("carga");document.getElementById("moveForm").scrollIntoView({behavior:"smooth"});}
   });
   document.getElementById("calcTransport").addEventListener("input",updateCalc);
