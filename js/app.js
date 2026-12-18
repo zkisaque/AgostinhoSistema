@@ -312,22 +312,47 @@
       ["Caixa pequena",0.05],["Caixa média",0.08],["Caixa grande",0.12],["Caixa plástica",0.08],["Caixa de livros",0.06],["Caixa de louças/frágeis",0.1],["Caixa de mudança reforçada",0.15],["Mala pequena",0.08],["Mala grande",0.15],["Bicicleta",0.45],["Bicicleta infantil",0.25],["Patinete",0.12],["Esteira ergométrica",0.8],["Bicicleta ergométrica",0.6],["Aparelho de ginástica",0.9],["Piano vertical",2.5],["Piano de cauda",3.3],["Órgão musical",0.8],["Banco de piano",0.2],["Instrumento musical em estojo",0.15],["TV até 32 polegadas",0.06],["TV 40 a 43 polegadas",0.1],["TV 50 a 55 polegadas",0.18],["TV 60 a 65 polegadas",0.27],["TV 70 a 75 polegadas",0.45],["TV 85 polegadas",0.64],["Aparelho de som",0.3],["Caixa de som",0.12],["Videogame",0.08],["Lâmpada/abajur",0.1],["Planta pequena",0.08],["Planta grande/vaso",0.3],["Escada doméstica",0.15],["Carrinho de bebê",0.3],["Cadeira infantil",0.2],["Cofre",0.5],["Máquina de costura portátil",0.1],["Tanquinho/centrífuga",0.4],["Churrasqueira",0.35],["Mesa de área externa",0.5],["Cadeira de área externa",0.2],["Conjunto varanda (mesa e cadeiras)",0.9],["Mangueira enrolada",0.05],["Ferramentas em caixa",0.15],["Armário de ferramentas",0.7],["Balcão expositor",0.8],["Banco comprido",0.3],["Espelho de corpo inteiro",0.2]
     ]
   };
+  const customCatalogKey="agostinho-custom-items-v1";
+  let customItemCatalog={};
+  try{customItemCatalog=JSON.parse(localStorage.getItem(customCatalogKey)||"{}")||{};}catch(_){customItemCatalog={};}
+  const catalogItemsFor=category=>(itemCatalog[category]||[]).concat(customItemCatalog[category]||[]);
   function refreshItemPresets(){
     const category=document.getElementById("itemCategory").value;
     const select=document.getElementById("itemPreset");
-    select.innerHTML='<option value="">Selecione um item</option>'+itemCatalog[category].map((item,i)=>'<option value="'+i+'">'+escapeHtml(item[0])+' — '+item[1].toFixed(2)+' m³</option>').join("");
+    select.innerHTML='<option value="">Selecione um item</option>'+catalogItemsFor(category).map((item,i)=>'<option value="'+i+'">'+escapeHtml(item[0])+' — '+number(item[1]).toFixed(3)+' m³</option>').join("");
     document.getElementById("itemVolume").value="0";
   }
   function updateSelectedItem(){
     const category=document.getElementById("itemCategory").value;
     const selected=document.getElementById("itemPreset").value;
     if(selected!==""){
-      document.getElementById("itemVolume").value=itemCatalog[category][Number(selected)][1];
+      document.getElementById("itemVolume").value=catalogItemsFor(category)[Number(selected)][1];
       document.getElementById("itemCustomName").value="";
     }
   }
   document.getElementById("itemCategory").addEventListener("change",refreshItemPresets);
   document.getElementById("itemPreset").addEventListener("change",updateSelectedItem);
+  document.getElementById("showNewCatalogItem").addEventListener("click",()=>{document.getElementById("newCatalogCategory").value=document.getElementById("itemCategory").value;document.getElementById("catalogCreateBox").hidden=false;});
+  document.getElementById("cancelNewCatalogItem").addEventListener("click",()=>{document.getElementById("catalogCreateBox").hidden=true;});
+  document.getElementById("saveNewCatalogItem").addEventListener("click",()=>{
+    const category=document.getElementById("newCatalogCategory").value;
+    const name=document.getElementById("newCatalogName").value.trim();
+    const volume=number(document.getElementById("newCatalogVolume").value);
+    if(!name||volume<=0)return message(document.getElementById("catalogMessage"),"Informe o nome e um volume maior que zero.","error");
+    const exists=catalogItemsFor(category).some(item=>item[0].toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));
+    if(exists)return message(document.getElementById("catalogMessage"),"Esse item já existe nessa categoria.","error");
+    customItemCatalog[category]=customItemCatalog[category]||[];
+    customItemCatalog[category].push([name,volume]);
+    localStorage.setItem(customCatalogKey,JSON.stringify(customItemCatalog));
+    document.getElementById("itemCategory").value=category;
+    refreshItemPresets();
+    const index=catalogItemsFor(category).length-1;
+    document.getElementById("itemPreset").value=String(index);
+    updateSelectedItem();
+    document.getElementById("catalogCreateBox").hidden=true;
+    document.getElementById("newCatalogName").value="";
+    message(document.getElementById("catalogMessage"),"Item salvo no catálogo deste navegador.","success");
+  });
   function quoteCostCalculation(){
     const distance=number(document.getElementById("quoteDistance").value);
     const efficiency=Math.max(.1,number(document.getElementById("fuelEfficiency").value));
@@ -340,30 +365,34 @@
     const helperExtra=Math.max(0,hours-8)*extraRate*helpers;
     const labor=helpers*dailyRate+helperExtra;
     const access={origin_floor:number(document.getElementById("originFloor").value),origin_elevator:document.getElementById("originElevator").value==="yes",destination_floor:number(document.getElementById("destinationFloor").value),destination_elevator:document.getElementById("destinationElevator").value==="yes",internal_carry_distance_m:number(document.getElementById("carryDistance").value)};
-    const meals=helpers*number(document.getElementById("helperMealRate").value)+number(document.getElementById("driverMealCost").value);
+    const meals=number(document.getElementById("driverMealCost").value);
     const tolls=number(document.getElementById("tollCost").value);
     const materials=number(document.getElementById("materialsCost").value);
+    const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Mantas"];
+    const packaging=packagingNames.map((name,i)=>({name,quantity:number(document.getElementById("packQty"+i).value),unit_price:number(document.getElementById("packPrice"+i).value),total:number(document.getElementById("packQty"+i).value)*number(document.getElementById("packPrice"+i).value)}));
+    const packagingTotal=packaging.reduce((sum,item)=>sum+item.total,0);
     const other=number(document.getElementById("otherCost").value);
-    const subtotal=fuel+labor+meals+tolls+materials+other;
-    const profit=subtotal*number(document.getElementById("profitPercent").value)/100;
+    const subtotal=fuel+labor+meals+tolls+materials+packagingTotal+other;
+    const profit=number(document.getElementById("profitValue").value);
     const total=subtotal+profit;
+    document.getElementById("packingTotal").textContent="Total de embalagens: "+money(packagingTotal);
     const set=(id,value)=>document.getElementById(id).textContent=money(value);
     set("fuelEstimate",fuel);
     document.getElementById("fuelEstimate").textContent="Combustível estimado: "+money(fuel)+" ("+(distance/efficiency).toFixed(1)+" litros)";
-    set("sumFuel",fuel);set("sumHelpers",labor);set("sumMeals",meals);set("sumTolls",tolls);set("sumMaterials",materials);set("sumOther",other);set("sumSubtotal",subtotal);set("sumProfit",profit);
+    set("sumFuel",fuel);set("sumHelpers",labor);set("sumMeals",meals);set("sumTolls",tolls);set("sumMaterials",materials+packagingTotal);set("sumOther",other);set("sumSubtotal",subtotal);set("sumProfit",profit);
     document.getElementById("quoteAmount").value=total.toFixed(2);
     document.getElementById("quoteAmountDisplay").textContent=money(total);
-    return {distance_km:distance,fuel_estimate:fuel,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,access,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,hours,helper_daily_rate:dailyRate,helper_extra_rate:extraRate,helper_meal_rate:number(document.getElementById("helperMealRate").value),driver_meal:number(document.getElementById("driverMealCost").value),labor,meals,tolls,materials,other,subtotal,profit_percent:number(document.getElementById("profitPercent").value),profit,total}};
+    return {distance_km:distance,fuel_estimate:fuel,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,access,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,hours,helper_daily_rate:dailyRate,helper_extra_rate:extraRate,driver_meal:meals,labor,meals,tolls,materials,packaging,packaging_total:packagingTotal,other,subtotal,profit_value:profit,profit,total}};
   }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
     if(!quoteItemsDraft.length) body.innerHTML='<tr><td colspan="5" class="empty-cell">Adicione os itens da mudança.</td></tr>';
     else body.innerHTML=quoteItemsDraft.map((it,i)=>'<tr><td><small>'+escapeHtml(it.category||"Diversos")+'</small><br>'+escapeHtml(it.description)+'</td><td>'+it.quantity+'</td><td>'+number(it.unit_volume_m3).toFixed(3)+'</td><td>'+(number(it.quantity)*number(it.unit_volume_m3)).toFixed(3)+'</td><td><button class="table-action danger" type="button" data-remove-item="'+i+'">Remover</button></td></tr>').join("");
     const total=quoteItemsDraft.reduce((sum,it)=>sum+number(it.quantity)*number(it.unit_volume_m3),0);
-    document.getElementById("quoteVolumeTotal").textContent="Volume total: "+total.toFixed(3).replace(".",",")+" m³";
+    document.getElementById("quoteVolumeTotal").innerHTML="<span>VOLUME TOTAL DA MUDANÇA</span><strong>"+total.toFixed(3).replace(".",",")+" m³</strong>";
     quoteCostCalculation();
   }
-  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperHoursQuote","helperRateQuote","helperExtraRate","helperMealRate","driverMealCost","tollCost","materialsCost","otherCost","profitPercent"];
+  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperHoursQuote","helperRateQuote","helperExtraRate","driverMealCost","tollCost","materialsCost","otherCost","profitValue",...Array.from({length:5},(_,i)=>["packQty"+i,"packPrice"+i]).flat()];
   costInputs.forEach(id=>document.getElementById(id).addEventListener("input",quoteCostCalculation));
   document.getElementById("fuelVehicle").addEventListener("change",()=>{
     const truck=document.getElementById("fuelVehicle").value==="truck";
@@ -402,12 +431,12 @@
     document.getElementById("helperHoursQuote").value="6";
     document.getElementById("helperRateQuote").value="70";
     document.getElementById("helperExtraRate").value="10";
-    document.getElementById("helperMealRate").value="20";
     document.getElementById("driverMealCost").value="30";
     document.getElementById("tollCost").value="0";
     document.getElementById("materialsCost").value="0";
     document.getElementById("otherCost").value="0";
-    document.getElementById("profitPercent").value="0";
+    document.getElementById("profitValue").value="0";
+    for(let i=0;i<5;i++){document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value="0";}
     quoteItemsDraft=[];
     refreshItemPresets();
     updateRouteLink();
@@ -422,13 +451,12 @@
   document.getElementById("addQuoteItem").addEventListener("click",()=>{
     const category=document.getElementById("itemCategory").value;
     const selected=document.getElementById("itemPreset").value;
-    const custom=document.getElementById("itemCustomName").value.trim();
-    const description=custom||(selected!==""?itemCatalog[category][Number(selected)][0]:"");
+    const selectedItem=selected!==""?catalogItemsFor(category)[Number(selected)]:null;
+    const description=selectedItem?selectedItem[0]:"";
     const quantity=number(document.getElementById("itemQuantity").value);
     const volume=number(document.getElementById("itemVolume").value);
-    if(!description||quantity<=0||volume<0) return message(document.getElementById("quoteFormMessage"),"Selecione um item ou informe um nome personalizado, quantidade e volume.","error");
+    if(!description||quantity<=0||volume<0) return message(document.getElementById("quoteFormMessage"),"Selecione um item cadastrado e informe quantidade e volume.","error");
     quoteItemsDraft.push({category,description,quantity,unit_volume_m3:volume});
-    document.getElementById("itemCustomName").value="";
     document.getElementById("itemPreset").value="";
     document.getElementById("itemVolume").value="0";
     renderQuoteItems();
@@ -445,7 +473,7 @@
     const term=(document.getElementById("quoteSearch").value||"").trim().toLocaleLowerCase("pt-BR");
     const filtered=quotesCache.filter(q=>String(q.quote_number).includes(term)||(q.clients?.name||"").toLocaleLowerCase("pt-BR").includes(term));
     document.getElementById("quoteCount").textContent=quotesCache.length+" orçamento(s)";
-    document.getElementById("quotesTableBody").innerHTML=filtered.length?filtered.map(q=>'<tr><td><strong>#'+q.quote_number+'</strong></td><td>'+escapeHtml(q.clients?.name||"—")+'</td><td>'+dateBR(q.planned_date)+'</td><td>'+number(q.estimated_volume_m3).toFixed(2)+' m³</td><td>'+money(q.total_amount)+'</td><td><select class="quote-status" data-status-id="'+q.id+'" aria-label="Status do orçamento">'+["draft","sent","approved","rejected","expired","cancelled"].map(s=>'<option value="'+s+'" '+(q.status===s?"selected":"")+'>'+quoteStatusLabel(s)+'</option>').join("")+'</select></td><td class="row-actions"><button class="table-action" data-print-quote="'+q.id+'">PDF / Imprimir</button><button class="table-action" data-schedule-quote="'+q.id+'">Agendar</button></td></tr>').join(""):'<tr><td colspan="7" class="empty-cell">Nenhum orçamento cadastrado.</td></tr>';
+    document.getElementById("quotesTableBody").innerHTML=filtered.length?filtered.map(q=>'<tr><td><strong>#'+q.quote_number+'</strong></td><td>'+escapeHtml(q.clients?.name||"—")+'</td><td>'+dateBR(q.planned_date)+'</td><td>'+number(q.estimated_volume_m3).toFixed(2)+' m³</td><td>'+money(q.total_amount)+'</td><td><select class="quote-status" data-status-id="'+q.id+'" aria-label="Status do orçamento">'+["draft","sent","approved","rejected","expired","cancelled"].map(s=>'<option value="'+s+'" '+(q.status===s?"selected":"")+'>'+quoteStatusLabel(s)+'</option>').join("")+'</select></td><td class="row-actions"><button class="table-action" data-print-quote="'+q.id+'">PDF cliente</button><button class="table-action" data-print-internal="'+q.id+'">PDF interno</button><button class="table-action" data-schedule-quote="'+q.id+'">Agendar</button></td></tr>').join(""):'<tr><td colspan="7" class="empty-cell">Nenhum orçamento cadastrado.</td></tr>';
     refreshQuoteClientOptions();
     renderLoadPlanning();
   }
@@ -481,17 +509,26 @@
     message(document.getElementById("quotesMessage"),"Status atualizado.","success");
     await loadQuotes();
   });
-  function printQuote(q){
+  function printQuote(q,internal=false){
     const items=q.quote_items||[];
+    const cost=q.cost_breakdown||{};
+    const access=cost.access||{};
     const w=window.open("","_blank","width=900,height=700");
     if(!w){message(document.getElementById("quotesMessage"),"Permita a abertura de janelas para gerar a impressão.","error");return;}
-    w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Orçamento #'+q.quote_number+'</title><style>body{font:14px Arial;color:#172943;margin:40px}h1{color:#172943}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}.total{font-size:22px;font-weight:bold;text-align:right;margin-top:30px}.muted{color:#667}</style><h1>AGOSTINHO TRANSPORTES</h1><p>Levando qualidade, trazendo fidelidade</p><hr><h2>Orçamento #'+q.quote_number+'</h2><p><b>Cliente:</b> '+escapeHtml(q.clients?.name||"")+'</p><p><b>Tipo:</b> '+escapeHtml(q.move_type||"")+' &nbsp; <b>Data prevista:</b> '+dateBR(q.planned_date)+'</p><p><b>Origem:</b> '+escapeHtml([q.origin_address,q.origin_city].filter(Boolean).join(" — "))+'</p><p><b>Destino:</b> '+escapeHtml([q.destination_address,q.destination_city].filter(Boolean).join(" — "))+'</p><table><thead><tr><th>Item</th><th>Qtd.</th><th>Volume unitário</th><th>Volume total</th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+escapeHtml(i.category||'')+' — '+escapeHtml(i.description)+'</td><td>'+i.quantity+'</td><td>'+number(i.unit_volume_m3).toFixed(3)+' m³</td><td>'+number(i.total_volume_m3).toFixed(3)+' m³</td></tr>').join("")+'</tbody></table><div class="total">Total: '+money(q.total_amount)+'</div><p><b>Volume estimado:</b> '+number(q.estimated_volume_m3).toFixed(3)+' m³ &nbsp; <b>Distância:</b> '+number(q.distance_km).toFixed(1)+' km</p><p><b>Combustível estimado:</b> '+money(q.fuel_estimate)+'</p><p><b>Custos operacionais:</b> '+money(q.cost_breakdown?.subtotal)+' + margem de '+number(q.cost_breakdown?.profit_percent).toFixed(1)+'% ('+money(q.cost_breakdown?.profit)+')</p><p class="muted">'+escapeHtml(q.notes||"")+'</p><script>window.onload=()=>window.print()<\/script></html>');
+    const itemRows=items.map(i=>'<tr><td>'+escapeHtml(i.category||'')+' — '+escapeHtml(i.description)+'</td><td>'+i.quantity+'</td><td>'+number(i.unit_volume_m3).toFixed(3)+' m³</td><td>'+number(i.total_volume_m3).toFixed(3)+' m³</td></tr>').join("");
+    const packagingRows=(cost.packaging||[]).filter(x=>number(x.quantity)>0).map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+x.quantity+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.total)+'</td></tr>').join("");
+    const operational=internal?'<h2>Ficha interna da operação</h2><p><b>Andar na origem:</b> '+number(access.origin_floor)+'º &nbsp; <b>Elevador na origem:</b> '+(access.origin_elevator?'Sim':'Não')+'</p><p><b>Andar no destino:</b> '+number(access.destination_floor)+'º &nbsp; <b>Elevador no destino:</b> '+(access.destination_elevator?'Sim':'Não')+'</p><p><b>Distância de transporte interno:</b> '+number(access.internal_carry_distance_m)+' m</p><p><b>Quantidade de ajudantes:</b> '+number(cost.helpers)+'</p><p><b>Horas previstas:</b> '+number(cost.hours)+'</p><h3>Materiais de embalagem</h3><table><thead><tr><th>Material</th><th>Quantidade</th><th>Preço unitário</th><th>Total</th></tr></thead><tbody>'+packagingRows+'</tbody></table><p><b>Alimentação motorista/equipe:</b> '+money(cost.driver_meal)+'</p><p><b>Pedágios:</b> '+money(cost.tolls)+' &nbsp; <b>Combustível:</b> '+money(q.fuel_estimate)+'</p><p><b>Custo operacional:</b> '+money(cost.subtotal)+' &nbsp; <b>Lucro:</b> '+money(cost.profit_value??cost.profit)+'</p>':'';
+    const title=internal?'Ficha interna da mudança #':'Orçamento #';
+    const notes=internal?'<p><b>Observações internas:</b> '+escapeHtml(q.notes||"")+'</p>':'<p class="muted">'+escapeHtml(q.notes||"")+'</p>';
+    w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>'+title+q.quote_number+'</title><style>body{font:14px Arial;color:#172943;margin:40px}h1{color:#172943}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}.total{font-size:22px;font-weight:bold;text-align:right;margin-top:30px}.muted{color:#667}</style><h1>AGOSTINHO TRANSPORTES</h1><p>Levando qualidade, trazendo fidelidade</p><hr><h2>'+title+q.quote_number+'</h2><p><b>Cliente:</b> '+escapeHtml(q.clients?.name||"")+'</p><p><b>Tipo:</b> '+escapeHtml(q.move_type||"")+' &nbsp; <b>Data prevista:</b> '+dateBR(q.planned_date)+'</p><p><b>Origem:</b> '+escapeHtml([q.origin_address,q.origin_city].filter(Boolean).join(" — "))+'</p><p><b>Destino:</b> '+escapeHtml([q.destination_address,q.destination_city].filter(Boolean).join(" — "))+'</p><table><thead><tr><th>Item</th><th>Qtd.</th><th>Volume unitário</th><th>Volume total</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="total">Total: '+money(q.total_amount)+'</div><p><b>Volume estimado:</b> '+number(q.estimated_volume_m3).toFixed(3)+' m³ &nbsp; <b>Distância:</b> '+number(q.distance_km).toFixed(1)+' km</p><p><b>Combustível estimado:</b> '+money(q.fuel_estimate)+'</p>'+operational+notes+'<script>window.onload=()=>window.print()<\\/script></html>');
     w.document.close();
   }
   document.getElementById("quotesTableBody").addEventListener("click",event=>{
     const printId=event.target.dataset.printQuote;
+    const internalId=event.target.dataset.printInternal;
     const scheduleId=event.target.dataset.scheduleQuote;
-    if(printId){const q=quotesCache.find(x=>x.id===printId);if(q)printQuote(q);}
+    if(printId){const q=quotesCache.find(x=>x.id===printId);if(q)printQuote(q,false);}
+    if(internalId){const q=quotesCache.find(x=>x.id===internalId);if(q)printQuote(q,true);}
     if(scheduleId){document.getElementById("moveQuote").value=scheduleId;document.getElementById("page-carga").scrollIntoView({behavior:"smooth"});showPage("carga");document.getElementById("moveForm").scrollIntoView({behavior:"smooth"});}
   });
   document.getElementById("calcTransport").addEventListener("input",updateCalc);
