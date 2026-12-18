@@ -29,7 +29,11 @@ O sistema usa Supabase Auth e as tabelas `company_members`, `clients`, `quotes`,
 - Não cadastre dados reais até que o responsável da empresa valide o acesso, as permissões e os fluxos.
 - As configurações desta versão ficam no armazenamento local do navegador; ainda não sincronizam entre dispositivos.
 - A impressão do orçamento usa um modelo inicial genérico. Para ficar idêntica ao documento comercial da empresa, é necessário adaptar ao modelo original aprovado.
-- A distância é conferida no Google Maps e informada manualmente; o consumo de combustível é estimado com km, eficiência e preço por litro configuráveis. Não há cálculo automático de rota nesta versão.
+- A rota pode ser calculada em três trechos (base → origem → destino → base) pela Google Routes API, por meio da Edge Function `calculate-route`. Configure `GOOGLE_MAPS_API_KEY` nos Secrets das Edge Functions do Supabase e habilite a Routes API no Google Cloud. A chave não deve ser colocada no GitHub ou no navegador. Enquanto a chave não estiver configurada, a distância pode ser informada manualmente.
+- CEP opcional via ViaCEP; rua, número, complemento, bairro, cidade e UF também podem ser digitados manualmente. O endereço fixo da base fica no código e não é exibido como campo editável.
+- O carro de apoio usa a distância total da rota, com combustível, consumo e preço por litro editáveis. Gasolina inicia em R$ 4,10/L e consumo em 8 km/L.
+- A cobrança de ajudantes e organizers usa a parte inteira da quantidade calculada (floor), sem arredondar para cima. A quantidade decimal continua visível.
+- Mantas exibem apenas quantidade, preenchida pela fórmula da planilha e editável; o custo segue zerado conforme a planilha.
 - Os valores iniciais de referência da planilha (combustível, diárias, refeições e hora extra) são editáveis. A equipe e os custos devem ser confirmados pelo responsável antes de fechar uma proposta.
 
 ## Primeiro acesso
