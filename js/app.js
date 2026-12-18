@@ -290,18 +290,107 @@
     select.innerHTML='<option value="">Selecione um cliente</option>'+opts;
     moveSelect.innerHTML='<option value="">Selecione um orçamento</option>'+quotesCache.filter(q=>q.status==="approved"||q.status==="sent").map(q=>'<option value="'+q.id+'">#'+q.quote_number+' — '+escapeHtml(q.clients?.name||"Cliente")+'</option>').join("");
   }
+  const itemCatalog={
+    "Quarto":[["Cama box casal",1.15],["Cama de solteiro",0.75],["Guarda-roupa GG",2.3],["Guarda-roupa médio",1.6],["Cômoda",0.55],["Criado-mudo",0.18],["Colchão casal",0.45]],
+    "Sala":[["Sofá 4 lugares",2.2],["Sofá 3 lugares",1.8],["Poltrona",0.7],["Rack",0.65],["Mesa de centro",0.35],["Estante",0.9]],
+    "Cozinha":[["Mesa de jantar",1.1],["Cadeira",0.18],["Armário de cozinha",1.4],["Balcão",0.7]],
+    "Eletrodomésticos":[["Geladeira",1.0],["Freezer",0.8],["Fogão",0.45],["Máquina de lavar",0.6],["Micro-ondas",0.12],["TV",0.18]],
+    "Escritório":[["Mesa de escritório",0.65],["Cadeira de escritório",0.3],["Arquivo",0.5],["Computador",0.12]],
+    "Diversos":[["Caixa média",0.12],["Bicicleta",0.45],["Ventilador",0.18],["Planta / vaso",0.25]]
+  };
+  function refreshItemPresets(){
+    const category=document.getElementById("itemCategory").value;
+    const select=document.getElementById("itemPreset");
+    select.innerHTML='<option value="">Selecione um item</option>'+itemCatalog[category].map((item,i)=>'<option value="'+i+'">'+escapeHtml(item[0])+' — '+item[1].toFixed(2)+' m³</option>').join("");
+    document.getElementById("itemVolume").value="0";
+  }
+  function updateSelectedItem(){
+    const category=document.getElementById("itemCategory").value;
+    const selected=document.getElementById("itemPreset").value;
+    if(selected!==""){
+      document.getElementById("itemVolume").value=itemCatalog[category][Number(selected)][1];
+      document.getElementById("itemCustomName").value="";
+    }
+  }
+  document.getElementById("itemCategory").addEventListener("change",refreshItemPresets);
+  document.getElementById("itemPreset").addEventListener("change",updateSelectedItem);
+  function quoteCostCalculation(){
+    const distance=number(document.getElementById("quoteDistance").value);
+    const efficiency=Math.max(.1,number(document.getElementById("fuelEfficiency").value));
+    const fuelPrice=number(document.getElementById("fuelPrice").value);
+    const fuel=distance/efficiency*fuelPrice;
+    const helpers=number(document.getElementById("helperCountQuote").value);
+    const hours=number(document.getElementById("helperHoursQuote").value);
+    const dailyRate=number(document.getElementById("helperRateQuote").value);
+    const extraRate=number(document.getElementById("helperExtraRate").value);
+    const helperExtra=Math.max(0,hours-8)*extraRate*helpers;
+    const labor=helpers*dailyRate+helperExtra;
+    const meals=helpers*number(document.getElementById("helperMealRate").value)+number(document.getElementById("driverMealCost").value);
+    const tolls=number(document.getElementById("tollCost").value);
+    const materials=number(document.getElementById("materialsCost").value);
+    const other=number(document.getElementById("otherCost").value);
+    const subtotal=fuel+labor+meals+tolls+materials+other;
+    const profit=subtotal*number(document.getElementById("profitPercent").value)/100;
+    const total=subtotal+profit;
+    const set=(id,value)=>document.getElementById(id).textContent=money(value);
+    set("fuelEstimate",fuel);
+    document.getElementById("fuelEstimate").textContent="Combustível estimado: "+money(fuel)+" ("+(distance/efficiency).toFixed(1)+" litros)";
+    set("sumFuel",fuel);set("sumHelpers",labor);set("sumMeals",meals);set("sumTolls",tolls);set("sumMaterials",materials);set("sumOther",other);set("sumSubtotal",subtotal);set("sumProfit",profit);
+    document.getElementById("quoteAmount").value=total.toFixed(2);
+    document.getElementById("quoteAmountDisplay").textContent=money(total);
+    return {distance_km:distance,fuel_estimate:fuel,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,hours,helper_daily_rate:dailyRate,helper_extra_rate:extraRate,helper_meal_rate:number(document.getElementById("helperMealRate").value),driver_meal:number(document.getElementById("driverMealCost").value),labor,meals,tolls,materials,other,subtotal,profit_percent:number(document.getElementById("profitPercent").value),profit,total}};
+  }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
     if(!quoteItemsDraft.length) body.innerHTML='<tr><td colspan="5" class="empty-cell">Adicione os itens da mudança.</td></tr>';
-    else body.innerHTML=quoteItemsDraft.map((it,i)=>'<tr><td>'+escapeHtml(it.description)+'</td><td>'+it.quantity+'</td><td>'+number(it.unit_volume_m3).toFixed(3)+'</td><td>'+(number(it.quantity)*number(it.unit_volume_m3)).toFixed(3)+'</td><td><button class="table-action danger" type="button" data-remove-item="'+i+'">Remover</button></td></tr>').join("");
+    else body.innerHTML=quoteItemsDraft.map((it,i)=>'<tr><td><small>'+escapeHtml(it.category||"Diversos")+'</small><br>'+escapeHtml(it.description)+'</td><td>'+it.quantity+'</td><td>'+number(it.unit_volume_m3).toFixed(3)+'</td><td>'+(number(it.quantity)*number(it.unit_volume_m3)).toFixed(3)+'</td><td><button class="table-action danger" type="button" data-remove-item="'+i+'">Remover</button></td></tr>').join("");
     const total=quoteItemsDraft.reduce((sum,it)=>sum+number(it.quantity)*number(it.unit_volume_m3),0);
     document.getElementById("quoteVolumeTotal").textContent="Volume total: "+total.toFixed(3).replace(".",",")+" m³";
+    quoteCostCalculation();
   }
+  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperHoursQuote","helperRateQuote","helperExtraRate","helperMealRate","driverMealCost","tollCost","materialsCost","otherCost","profitPercent"];
+  costInputs.forEach(id=>document.getElementById(id).addEventListener("input",quoteCostCalculation));
+  document.getElementById("fuelVehicle").addEventListener("change",()=>{
+    const truck=document.getElementById("fuelVehicle").value==="truck";
+    document.getElementById("fuelEfficiency").value=truck?"7.5":"8";
+    document.getElementById("fuelPrice").value=truck?"6.80":"4.10";
+    quoteCostCalculation();
+  });
+  document.getElementById("helperHoursQuote").addEventListener("change",()=>{
+    const hours=number(document.getElementById("helperHoursQuote").value);
+    document.getElementById("helperRateQuote").value=hours<=6?"70":"80";
+    quoteCostCalculation();
+  });
+  function updateRouteLink(){
+    const origin=[document.getElementById("quoteOrigin").value,document.getElementById("quoteOriginCity").value].filter(Boolean).join(", ");
+    const destination=[document.getElementById("quoteDestination").value,document.getElementById("quoteDestinationCity").value].filter(Boolean).join(", ");
+    const link=document.getElementById("openRouteMap");
+    if(origin&&destination)link.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin)+"&destination="+encodeURIComponent(destination)+"&travelmode=driving";
+    else link.href="https://www.google.com/maps";
+  }
+  ["quoteOrigin","quoteOriginCity","quoteDestination","quoteDestinationCity"].forEach(id=>document.getElementById(id).addEventListener("input",updateRouteLink));
+  refreshItemPresets();
   function openQuoteForm() {
     document.getElementById("quoteForm").reset();
     document.getElementById("quoteId").value="";
     document.getElementById("quoteAmount").value="0";
+    document.getElementById("quoteDistance").value="0";
+    document.getElementById("fuelVehicle").value="truck";
+    document.getElementById("fuelEfficiency").value="7.5";
+    document.getElementById("fuelPrice").value="6.80";
+    document.getElementById("helperCountQuote").value="0";
+    document.getElementById("helperHoursQuote").value="6";
+    document.getElementById("helperRateQuote").value="70";
+    document.getElementById("helperExtraRate").value="10";
+    document.getElementById("helperMealRate").value="20";
+    document.getElementById("driverMealCost").value="30";
+    document.getElementById("tollCost").value="0";
+    document.getElementById("materialsCost").value="0";
+    document.getElementById("otherCost").value="0";
+    document.getElementById("profitPercent").value="0";
     quoteItemsDraft=[];
+    refreshItemPresets();
+    updateRouteLink();
     renderQuoteItems();
     message(document.getElementById("quoteFormMessage"),"");
     document.getElementById("quoteFormCard").hidden=false;
@@ -311,12 +400,17 @@
   document.getElementById("newQuoteButton").addEventListener("click",openQuoteForm);
   document.getElementById("cancelQuoteButton").addEventListener("click",()=>document.getElementById("quoteFormCard").hidden=true);
   document.getElementById("addQuoteItem").addEventListener("click",()=>{
-    const description=document.getElementById("itemDescription").value.trim();
+    const category=document.getElementById("itemCategory").value;
+    const selected=document.getElementById("itemPreset").value;
+    const custom=document.getElementById("itemCustomName").value.trim();
+    const description=custom||(selected!==""?itemCatalog[category][Number(selected)][0]:"");
     const quantity=number(document.getElementById("itemQuantity").value);
     const volume=number(document.getElementById("itemVolume").value);
-    if(!description||quantity<=0||volume<0) return message(document.getElementById("quoteFormMessage"),"Informe descrição, quantidade e volume válidos.","error");
-    quoteItemsDraft.push({description,quantity,unit_volume_m3:volume});
-    document.getElementById("itemDescription").value="";
+    if(!description||quantity<=0||volume<0) return message(document.getElementById("quoteFormMessage"),"Selecione um item ou informe um nome personalizado, quantidade e volume.","error");
+    quoteItemsDraft.push({category,description,quantity,unit_volume_m3:volume});
+    document.getElementById("itemCustomName").value="";
+    document.getElementById("itemPreset").value="";
+    document.getElementById("itemVolume").value="0";
     renderQuoteItems();
   });
   document.getElementById("quoteItemsBody").addEventListener("click",event=>{
@@ -325,7 +419,7 @@
   });
   async function loadQuotes() {
     if(!currentUser)return;
-    const {data,error}=await client.from("quotes").select("id,quote_number,client_id,status,move_type,origin_address,origin_city,destination_address,destination_city,planned_date,estimated_volume_m3,total_amount,notes,created_at,clients(name),quote_items(id,description,quantity,unit_volume_m3,total_volume_m3)").order("created_at",{ascending:false});
+    const {data,error}=await client.from("quotes").select("id,quote_number,client_id,status,move_type,origin_address,origin_city,destination_address,destination_city,planned_date,estimated_volume_m3,total_amount,notes,distance_km,fuel_estimate,cost_breakdown,created_at,clients(name),quote_items(id,description,category,quantity,unit_volume_m3,total_volume_m3)").order("created_at",{ascending:false});
     if(error){message(document.getElementById("quotesMessage"),"Não foi possível carregar os orçamentos. Confira as permissões.","error");return;}
     quotesCache=data||[];
     const term=(document.getElementById("quoteSearch").value||"").trim().toLocaleLowerCase("pt-BR");
@@ -342,12 +436,12 @@
     const clientId=document.getElementById("quoteClient").value;
     if(!clientId){button.disabled=false;return message(document.getElementById("quoteFormMessage"),"Selecione um cliente.","error");}
     const volume=quoteItemsDraft.reduce((s,it)=>s+number(it.quantity)*number(it.unit_volume_m3),0);
-    const payload={client_id:clientId,status:"draft",move_type:document.getElementById("quoteType").value,origin_address:document.getElementById("quoteOrigin").value.trim()||null,origin_city:document.getElementById("quoteOriginCity").value.trim()||null,destination_address:document.getElementById("quoteDestination").value.trim()||null,destination_city:document.getElementById("quoteDestinationCity").value.trim()||null,planned_date:document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
+    const payload={client_id:clientId,status:"draft",move_type:document.getElementById("quoteType").value,origin_address:document.getElementById("quoteOrigin").value.trim()||null,origin_city:document.getElementById("quoteOriginCity").value.trim()||null,destination_address:document.getElementById("quoteDestination").value.trim()||null,destination_city:document.getElementById("quoteDestinationCity").value.trim()||null,planned_date:document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,distance_km:quoteCostCalculation().distance_km,fuel_estimate:quoteCostCalculation().fuel_estimate,cost_breakdown:quoteCostCalculation().cost_breakdown,notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
     try{
       const {data,error}=await client.from("quotes").insert(payload).select("id").single();
       if(error)throw error;
       if(quoteItemsDraft.length){
-        const rows=quoteItemsDraft.map(it=>({quote_id:data.id,description:it.description,quantity:it.quantity,unit_volume_m3:it.unit_volume_m3}));
+        const rows=quoteItemsDraft.map(it=>({quote_id:data.id,description:it.description,category:it.category,quantity:it.quantity,unit_volume_m3:it.unit_volume_m3}));
         const result=await client.from("quote_items").insert(rows);
         if(result.error)throw result.error;
       }
