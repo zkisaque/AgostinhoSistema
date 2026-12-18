@@ -241,6 +241,7 @@
       if (!item || !window.confirm('Excluir o cadastro de "' + item.name + '"?')) return;
       const { error } = await client.from("clients").delete().eq("id", deleteId);
       if (error) return message(clientsMessage, "Não foi possível excluir. Verifique se há orçamentos vinculados.", "error");
+      await logActivity("Cliente excluído",{}, {client_id:deleteId});
       message(clientsMessage, "Cliente excluído.", "success");
       await loadClients();
     }
@@ -264,6 +265,7 @@
     const { error } = await request;
     saveButton.disabled = false;
     if (error) return message(clientFormMessage, "Não foi possível salvar o cliente. Tente novamente.", "error");
+    await logActivity(id ? "Cliente atualizado" : "Cliente cadastrado",{}, {client_id:id||undefined});
     clientFormCard.hidden = true;
     message(clientsMessage, id ? "Cadastro atualizado." : "Cliente cadastrado.", "success");
     await loadClients();
