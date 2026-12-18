@@ -372,7 +372,7 @@
     const packaging=packagingNames.map((name,i)=>{const quantity=number(document.getElementById("packQty"+(i<4?i:i+1)).value),price=number(document.getElementById("packPrice"+(i<4?i:i+1)).value);return {name,unit:i===0?(document.getElementById("packUnit0").value==="kg"?"kg":"unidade"):i===3?"kg":i===4?"m":"unidade",quantity,unit_price:price,total:quantity*price};});
     extraPackagingNames.forEach((name,i)=>{const quantity=number(document.getElementById("extraPackQty"+i).value),price=number(document.getElementById("extraPackPrice"+i).value);packaging.push({name,unit:"unidade",quantity,unit_price:price,total:quantity*price});});
     const mantasUsed=document.getElementById("packUse4").value==="yes", packagingTotal=packaging.reduce((sum,item)=>sum+item.total,0), other=number(document.getElementById("otherCost").value);
-    const operationalEstimates=calculateOperationalEstimates();
+    const operationalEstimates=calculateOperationalEstimates(false);
     const subtotal=fuel+labor+meals+tolls+freight+materials+packagingTotal+other, profit=number(document.getElementById("profitValue").value), total=subtotal+profit, payments=paymentCalculations(total);
     document.getElementById("packingTotal").textContent="Total de embalagens: "+money(packagingTotal);
     document.getElementById("fuelEstimate").textContent="Combustível estimado: "+money(fuel)+" ("+(distance/efficiency).toFixed(1)+" litros)";
@@ -381,90 +381,56 @@
     document.getElementById("quoteAmount").value=total.toFixed(2);document.getElementById("quoteAmountDisplay").textContent=money(total);
     return {distance_km:distance,fuel_estimate:fuel,payments,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,access,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,helper_daily_rate:dailyRate,organizers,organizer_daily_rate:organizerRate,driver_meal:meals,labor,meals,tolls,freight,materials,packaging,mantas_used:mantasUsed,packaging_total:packagingTotal,operational_estimates:operationalEstimates,other,subtotal,profit_value:profit,profit,total,payment_rates:payments.rates,payment_options:payments.options}};
   }
-  const crewByFloorAndDistance=[
-    [2,2,3,3,4,4,4],[2,2,3,3,4,4,4],[2,3,4,4,5,6,6],[2,4,4,5,6,6,6],[3,4,4,5,6,6,6],
-    [4,5,5,6,7,7,8],[4,5,6,7,8,8,8],[4,6,7,8,9,9,10],[5,7,8,9,10,10,11],[6,8,9,10,12,12,12]
-  ];
-  const distanceSteps=[5,10,15,20,25,30,40];
-  function calculateOperationalEstimates(){
-    const familyMembers=number(document.getElementById("packingFamilyMembers").value);
-    const enteredBoxes=number(document.getElementById("packingBoxCount").value);
-    const boxesInCatalog=quoteItemsDraft.filter(item=>/caixa|\bcx\b/i.test(item.description)).reduce((sum,item)=>sum+number(item.quantity),0);
-    const boxes=enteredBoxes>0?enteredBoxes:(boxesInCatalog>0?boxesInCatalog:familyMembers*40);
-    const totalItemsVolume=quoteItemsDraft.reduce((sum,item)=>sum+number(item.quantity)*number(item.unit_volume_m3),0);
-    const furnitureVolume=quoteItemsDraft.filter(item=>!/caixa|\bcx\b/i.test(item.description)).reduce((sum,item)=>sum+number(item.quantity)*number(item.unit_volume_m3),0);
-    const distance=number(document.getElementById("carryDistance").value)||5;
-    const distanceIndex=Math.max(0,distanceSteps.indexOf(distance));
-    const reference=document.getElementById("crewReferenceType").value;
-    let moveHelpers=0, moveNote="";
-    if(reference==="apto_elevador"){
-      moveHelpers=[2,3,4,4,5,6,6][distanceIndex];
-      moveNote="Tabela: apartamento para apartamento com elevador.";
-    }else if(reference==="casa_terrea"){
-      moveHelpers=[2,2,2,2,3,4,4][distanceIndex];
-      moveNote="Tabela: casa para casa sem escadas externas.";
-    }else{
-      const floors=Math.min(10,Math.max(1,number(document.getElementById("originFloor").value)+number(document.getElementById("destinationFloor").value)));
-      moveHelpers=crewByFloorAndDistance[floors-1][distanceIndex];
-      moveNote="Tabela por soma dos andares ("+floors+") e distância de carregamento.";
-    }
+  function calculateOperationalEstimates(applyToFields=false){
+    // Fórmulas transcritas da planilha MUDANÇA 2026:
+    // ajudantes da mudança = cubagem sem caixas * 0,2 (M5);
+    // organizers = caixas de papelão * 0,025 (M2);
+    // embalagem de utensílios = (caixas / 3,33) / 9 (Q22);
+    // embalagem de móveis = (cubagem de móveis / 1,25) / 9 (Q23).
+    const isBoxItem=name=>/caixa.*papel[aã]o|^caixa grande$/i.test(String(name||"").trim());
+    const boxes=quoteItemsDraft.filter(item=>isBoxItem(item.description)).reduce((sum,item)=>sum+number(item.quantity),0);
+    const furnitureVolume=quoteItemsDraft.filter(item=>!isBoxItem(item.description)).reduce((sum,item)=>sum+number(item.quantity)*number(item.unit_volume_m3),0);
+    const moveHelpers=furnitureVolume>0?Math.ceil(furnitureVolume*0.2):0;
+    const organizers=boxes>0?Math.ceil(boxes*0.025):0;
     const utensilHelpers=boxes>0?Math.ceil((boxes/3.33)/9):0;
-    const furnitureHelpers=totalItemsVolume>0?Math.ceil((totalItemsVolume/1.25)/9):0;
-    // Fórmulas da planilha: I1 = cubagem sem caixas; M10:M16 = materiais.
+    const furnitureHelpers=furnitureVolume>0?Math.ceil((furnitureVolume/1.25)/9):0;
     const materials={
       mantas:furnitureVolume*2,
       bubble:furnitureVolume*10+(((40/100)*boxes)*2.5),
       stretchKg:furnitureVolume*0.3,
-      tape:furnitureVolume*100+(boxes*10),
+      tapeMeters:furnitureVolume*100+(boxes*10),
       cardboard:furnitureVolume*4,
       boxes,
       manilhaKg:((40/100)*boxes)*0.25
     };
-    document.getElementById("estimateMoveHelpers").textContent=moveHelpers+" ajudante(s)";
-    document.getElementById("estimateMoveHelpersNote").textContent=moveNote;
-    document.getElementById("estimateUtensilHelpers").textContent=utensilHelpers+" ajudante(s)";
-    document.getElementById("estimateFurnitureHelpers").textContent=furnitureHelpers+" ajudante(s)";
-    const fmt=(v,d=1)=>Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:d});
-    document.getElementById("estimateMaterialsList").innerHTML=
-      "<span><b>Plástico-bolha:</b> "+fmt(materials.bubble)+" (unid. de referência)</span>"+
-      "<span><b>Stretch:</b> "+fmt(materials.stretchKg)+" kg</span>"+
-      "<span><b>Fita adesiva:</b> "+fmt(materials.tape)+" m (estimados)</span>"+
-      "<span><b>Papelão para móveis:</b> "+fmt(materials.cardboard)+" (unid. de referência)</span>"+
-      "<span><b>Papel-manilha:</b> "+fmt(materials.manilhaKg)+" kg</span>"+
-      "<span><b>Caixas:</b> "+fmt(materials.boxes,0)+"</span>"+
-      "<span><b>Mantas:</b> "+fmt(materials.mantas)+" (referência; escolha Sim/Não manualmente)</span>";
-    return {family_members:familyMembers,boxes,distance_m:distance,reference_type:reference,furniture_volume_m3:furnitureVolume,total_items_volume_m3:totalItemsVolume,move_helpers:moveHelpers,utensil_packing_helpers:utensilHelpers,furniture_packing_helpers:furnitureHelpers,materials};
+    if(applyToFields){
+      // Quantidades pré-preenchidas: o usuário continua podendo editar cada campo.
+      document.getElementById("helperCountQuote").value=moveHelpers;
+      document.getElementById("organizerCountQuote").value=organizers;
+      document.getElementById("packUnit0").value="kg";
+      document.getElementById("packQtyLabel0").firstChild.textContent="Quilos (kg)";
+      document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
+      document.getElementById("packQty0").step="0.1";
+      document.getElementById("packQty0").value=materials.stretchKg.toFixed(1);
+      document.getElementById("packQty1").value=Math.ceil(materials.bubble);
+      document.getElementById("packQty2").value=Math.ceil(materials.boxes);
+      document.getElementById("packQty3").value=materials.manilhaKg.toFixed(1);
+      document.getElementById("packQtyLabel5").firstChild.textContent="Metros";
+      document.getElementById("packPriceLabel5").firstChild.textContent="Preço por metro (R$)";
+      document.getElementById("packQty5").value=Math.ceil(materials.tapeMeters);
+      document.getElementById("extraPackQty6").value=Math.ceil(materials.cardboard);
+    }
+    document.getElementById("packingHelpersHint").textContent="Embalagem de utensílios: "+utensilHelpers+" ajudante(s). Embalagem de móveis: "+furnitureHelpers+" ajudante(s).";
+    document.getElementById("organizerEstimateHint").textContent=boxes+" caixa(s) consideradas; estimativa de "+organizers+" organizer(s).";
+    return {boxes,furniture_volume_m3:furnitureVolume,move_helpers:moveHelpers,organizers,utensil_packing_helpers:utensilHelpers,furniture_packing_helpers:furnitureHelpers,materials};
   }
-  ["packingFamilyMembers","packingBoxCount","carryDistance","crewReferenceType","originFloor","destinationFloor"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{calculateOperationalEstimates();quoteCostCalculation();}));
-  document.getElementById("crewReferenceType").addEventListener("change",()=>{calculateOperationalEstimates();quoteCostCalculation();});
-  document.getElementById("applyMoveHelpers").addEventListener("click",()=>{
-    const estimate=calculateOperationalEstimates();
-    document.getElementById("helperCountQuote").value=estimate.move_helpers;
-    quoteCostCalculation();
-  });
-  document.getElementById("applyMaterialEstimates").addEventListener("click",()=>{
-    const estimate=calculateOperationalEstimates(), m=estimate.materials;
-    document.getElementById("packUnit0").value="kg";
-    document.getElementById("packQtyLabel0").firstChild.textContent="Quilos (kg)";
-    document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
-    document.getElementById("packQty0").step="0.1";
-    document.getElementById("packQty0").value=m.stretchKg.toFixed(1);
-    document.getElementById("packQty1").value=Math.ceil(m.bubble);
-    document.getElementById("packQty2").value=Math.ceil(m.boxes);
-    document.getElementById("packQty3").value=m.manilhaKg.toFixed(1);
-    document.getElementById("packQtyLabel5").firstChild.textContent="Metros";
-    document.getElementById("packPriceLabel5").firstChild.textContent="Preço por metro (R$)";
-    document.getElementById("packQty5").value=Math.ceil(m.tape);
-    document.getElementById("extraPackQty6").value=Math.ceil(m.cardboard);
-    quoteCostCalculation();
-    message(document.getElementById("quoteFormMessage"),"Quantidades sugeridas aplicadas. Revise cada material e escolha manualmente se vai utilizar mantas.","success");
-  });
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
     if(!quoteItemsDraft.length) body.innerHTML='<tr><td colspan="5" class="empty-cell">Adicione os itens da mudança.</td></tr>';
     else body.innerHTML=quoteItemsDraft.map((it,i)=>'<tr><td><small>'+escapeHtml(it.category||"Diversos")+'</small><br>'+escapeHtml(it.description)+'</td><td>'+it.quantity+'</td><td>'+number(it.unit_volume_m3).toFixed(3)+'</td><td>'+(number(it.quantity)*number(it.unit_volume_m3)).toFixed(3)+'</td><td><button class="table-action danger" type="button" data-remove-item="'+i+'">Remover</button></td></tr>').join("");
     const total=quoteItemsDraft.reduce((sum,it)=>sum+number(it.quantity)*number(it.unit_volume_m3),0);
     document.getElementById("quoteVolumeTotal").innerHTML="<span>VOLUME TOTAL DA MUDANÇA</span><strong>"+total.toFixed(3).replace(".",",")+" m³</strong>";
+    calculateOperationalEstimates(true);
     quoteCostCalculation();
   }
   const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","freightCost","otherCost","profitValue",... [0,1,2,3,5].flatMap(i=>["packQty"+i,"packPrice"+i]),...["extraPackQty0","extraPackPrice0","extraPackQty1","extraPackPrice1","extraPackQty2","extraPackPrice2","extraPackQty3","extraPackPrice3","extraPackQty4","extraPackPrice4","extraPackQty5","extraPackPrice5","extraPackQty6","extraPackPrice6","extraPackQty7","extraPackPrice7","extraPackQty8","extraPackPrice8","extraPackQty9","extraPackPrice9","extraPackQty10","extraPackPrice10","extraPackQty11","extraPackPrice11","extraPackQty12","extraPackPrice12","extraPackQty13","extraPackPrice13","extraPackQty14","extraPackPrice14","extraPackQty15","extraPackPrice15","extraPackQty16","extraPackPrice16","extraPackQty17","extraPackPrice17","extraPackQty18","extraPackPrice18","extraPackQty19","extraPackPrice19"],...["rateCash","rateDebit","rateCredit","rateCardGeneral","rate3x","rate6xFree","rate6xExtra","rate12xExtra"]];
@@ -501,22 +467,18 @@
     document.getElementById("helperRateQuote").value="70";
     document.getElementById("organizerCountQuote").value="0";
     document.getElementById("organizerRateQuote").value="0";
-    document.getElementById("packUnit0").value="unidade";
-    document.getElementById("packQtyLabel0").firstChild.textContent="Quantidade";
-    document.getElementById("packPriceLabel0").firstChild.textContent="Preço por unidade (R$)";
-    document.getElementById("packQty0").step="1";
-    document.getElementById("packQtyLabel5").firstChild.textContent="Quantidade";
-    document.getElementById("packPriceLabel5").firstChild.textContent="Preço por unidade (R$)";
+    document.getElementById("packUnit0").value="kg";
+    document.getElementById("packQtyLabel0").firstChild.textContent="Quilos (kg)";
+    document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
+    document.getElementById("packQty0").step="0.1";
+    document.getElementById("packQtyLabel5").firstChild.textContent="Metros";
+    document.getElementById("packPriceLabel5").firstChild.textContent="Preço por metro (R$)";
     document.getElementById("packUse4").value="no";
     document.getElementById("driverMealCost").value="30";
     document.getElementById("tollCost").value="0";
     document.getElementById("freightCost").value="0";
     document.getElementById("otherCost").value="0";
     document.getElementById("profitValue").value="0";
-    document.getElementById("packingFamilyMembers").value="0";
-    document.getElementById("packingBoxCount").value="0";
-    document.getElementById("carryDistance").value="5";
-    document.getElementById("crewReferenceType").value="floors";
     [0,1,2,3,5].forEach(i=>{document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value="0";});
     document.getElementById("extraPackQty0").value="0";
     document.getElementById("extraPackPrice0").value="0";
@@ -578,13 +540,14 @@
     const volume=number(document.getElementById("itemVolume").value);
     if(!description||quantity<=0||volume<0) return message(document.getElementById("quoteFormMessage"),"Selecione um item cadastrado e informe quantidade e volume.","error");
     quoteItemsDraft.push({category,description,quantity,unit_volume_m3:volume});
+    calculateOperationalEstimates(true);
     document.getElementById("itemPreset").value="";
     document.getElementById("itemVolume").value="0";
     renderQuoteItems();
   });
   document.getElementById("quoteItemsBody").addEventListener("click",event=>{
     const index=event.target.dataset.removeItem;
-    if(index!==undefined){quoteItemsDraft.splice(Number(index),1);renderQuoteItems();}
+    if(index!==undefined){quoteItemsDraft.splice(Number(index),1);calculateOperationalEstimates(true);renderQuoteItems();}
   });
   async function loadQuotes() {
     if(!currentUser)return;
