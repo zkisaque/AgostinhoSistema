@@ -324,7 +324,8 @@
     const dailyRate=number(document.getElementById("helperRateQuote").value);
     const extraRate=number(document.getElementById("helperExtraRate").value);
     const helperExtra=Math.max(0,hours-8)*extraRate*helpers;
-    const labor=helpers*dailyRate+helperExtra;\n    const access={origin_floor:number(document.getElementById("originFloor").value),origin_elevator:document.getElementById("originElevator").value==="yes",destination_floor:number(document.getElementById("destinationFloor").value),destination_elevator:document.getElementById("destinationElevator").value==="yes",internal_carry_distance_m:number(document.getElementById("carryDistance").value)};
+    const labor=helpers*dailyRate+helperExtra;
+    const access={origin_floor:number(document.getElementById("originFloor").value),origin_elevator:document.getElementById("originElevator").value==="yes",destination_floor:number(document.getElementById("destinationFloor").value),destination_elevator:document.getElementById("destinationElevator").value==="yes",internal_carry_distance_m:number(document.getElementById("carryDistance").value)};
     const meals=helpers*number(document.getElementById("helperMealRate").value)+number(document.getElementById("driverMealCost").value);
     const tolls=number(document.getElementById("tollCost").value);
     const materials=number(document.getElementById("materialsCost").value);
@@ -378,7 +379,12 @@
     document.getElementById("fuelVehicle").value="truck";
     document.getElementById("fuelEfficiency").value="7.5";
     document.getElementById("fuelPrice").value="6.80";
-    document.getElementById("originFloor").value="0";\n    document.getElementById("originElevator").value="yes";\n    document.getElementById("destinationFloor").value="0";\n    document.getElementById("destinationElevator").value="yes";\n    document.getElementById("carryDistance").value="0";\n    document.getElementById("helperCountQuote").value="0";
+    document.getElementById("originFloor").value="0";
+    document.getElementById("originElevator").value="yes";
+    document.getElementById("destinationFloor").value="0";
+    document.getElementById("destinationElevator").value="yes";
+    document.getElementById("carryDistance").value="0";
+    document.getElementById("helperCountQuote").value="0";
     document.getElementById("helperHoursQuote").value="6";
     document.getElementById("helperRateQuote").value="70";
     document.getElementById("helperExtraRate").value="10";
