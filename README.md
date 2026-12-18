@@ -6,9 +6,9 @@ Painel interno de gestão da **Agostinho Transportes**.
 
 - **Visão geral:** indicadores de clientes, orçamentos, mudanças e propostas aprovadas; atividade recente.
 - **Clientes:** cadastro, consulta, busca, edição e exclusão.
-- **Orçamentos:** editor integrado em formato de planilha simplificada, com catálogo inicial de itens por categoria, quantidade e cubagem automática; cálculo de combustível, mão de obra, alimentação, pedágios, materiais, outros custos e margem; resumo do valor final, distância e impressão/PDF pelo navegador.
+- **Orçamentos:** editor integrado com catálogo de itens e cubagem; cálculo de combustível, mão de obra, alimentação, pedágios, frete, materiais, outros custos e lucro; tabela de formas de pagamento (à vista, débito, crédito e parcelamentos), com percentuais editáveis; PDFs para cliente e operação.
 - **Calculadora:** composição editável de transporte, embalagem, adicionais e desconto.
-- **Cubagem e carga:** consolidação do volume estimado por orçamento e comparação com a capacidade informada do veículo.
+- **Cubagem e carga:** seleção de Bongo (11 m³), médio porte (25 m³), semitoco (35 m³), toco (40 m³) ou capacidade personalizada; referências históricas de ajudantes e embalagem para consulta.
 - **Mudanças:** agenda por orçamento, data/hora, identificação do veículo, equipe e observações; atualização do status.
 - **Configurações:** preferências da empresa salvas localmente no navegador.
 
@@ -20,7 +20,7 @@ Painel interno de gestão da **Agostinho Transportes**.
 - `js/config.js` — URL do Supabase e chave publishable.
 - `assets/` — recursos visuais.
 
-## Banco e segurança
+## Referências comerciais e operacionais\n\n- Os percentuais iniciais de pagamento vieram das fórmulas da planilha `MUDANÇA 2026`: à vista 1,995%; débito 2%; crédito à vista 5%; taxa geral de cartão 14%; 3x e 6x sem juros 14,26%; adicional de 4,5% para 6x e 10% para 12x. São editáveis e devem ser confirmados com a operadora antes de uso comercial.\n- Materiais adicionais incluem lonas, colchonetes, enchimento, sacos para colchão, cantoneiras, papelão para móveis, caixas plásticas, sacos, lacres, etiquetas, ferramentas, estiletes, caixas para TV, cabideiros, carrinhos e capas. Quantidades e preços são informados pelo usuário.\n- Mantas são somente Sim/Não, sem quantidade ou preço. Stretch permite unidade ou kg; papel-manilha é calculado somente por kg.\n- As referências de ajudantes e caminhões são históricas e não determinam automaticamente equipe ou capacidade real.\n\n## Banco e segurança
 
 O sistema usa Supabase Auth e as tabelas `company_members`, `clients`, `quotes`, `quote_items`, `moves` e `activity_history`. As tabelas de negócio têm RLS para limitar o acesso a membros ativos da empresa.
 
