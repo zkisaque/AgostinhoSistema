@@ -267,6 +267,166 @@
     await loadClients();
   });
 
+
+  // Módulo de orçamentos, cubagem e operações
+  let quoteItemsDraft = [];
+  let quotesCache = [];
+  let movesCache = [];
+  const money = value => new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(value)||0);
+  const number = value => Number(value)||0;
+  const dateBR = value => value ? new Intl.DateTimeFormat("pt-BR").format(new Date(value+"T12:00:00")) : "—";
+  async function logActivity(action, details = {}, ids = {}) {
+    try { await client.from("activity_history").insert({ action, details, client_id:ids.client_id||null, quote_id:ids.quote_id||null, move_id:ids.move_id||null, created_by:currentUser?.id||null }); } catch (_) {}
+  }
+  function quoteStatusLabel(status) { return ({draft:"Rascunho",sent:"Enviado",approved:"Aprovado",rejected:"Recusado",expired:"Expirado",cancelled:"Cancelado"})[status]||status; }
+  function refreshQuoteClientOptions() {
+    const select=document.getElementById("quoteClient");
+    const moveSelect=document.getElementById("moveQuote");
+    const opts=clients.map(c=>'<option value="'+c.id+'">'+escapeHtml(c.name)+'</option>').join("");
+    select.innerHTML='<option value="">Selecione um cliente</option>'+opts;
+    moveSelect.innerHTML='<option value="">Selecione um orçamento</option>'+quotesCache.filter(q=>q.status==="approved"||q.status==="sent").map(q=>'<option value="'+q.id+'">#'+q.quote_number+' — '+escapeHtml(q.clients?.name||"Cliente")+'</option>').join("");
+  }
+  function renderQuoteItems() {
+    const body=document.getElementById("quoteItemsBody");
+    if(!quoteItemsDraft.length) body.innerHTML='<tr><td colspan="5" class="empty-cell">Adicione os itens da mudança.</td></tr>';
+    else body.innerHTML=quoteItemsDraft.map((it,i)=>'<tr><td>'+escapeHtml(it.description)+'</td><td>'+it.quantity+'</td><td>'+number(it.unit_volume_m3).toFixed(3)+'</td><td>'+(number(it.quantity)*number(it.unit_volume_m3)).toFixed(3)+'</td><td><button class="table-action danger" type="button" data-remove-item="'+i+'">Remover</button></td></tr>').join("");
+    const total=quoteItemsDraft.reduce((sum,it)=>sum+number(it.quantity)*number(it.unit_volume_m3),0);
+    document.getElementById("quoteVolumeTotal").textContent="Volume total: "+total.toFixed(3).replace(".",",")+" m³";
+  }
+  function openQuoteForm() {
+    document.getElementById("quoteForm").reset();
+    document.getElementById("quoteId").value="";
+    document.getElementById("quoteAmount").value="0";
+    quoteItemsDraft=[];
+    renderQuoteItems();
+    message(document.getElementById("quoteFormMessage"),"");
+    document.getElementById("quoteFormCard").hidden=false;
+    refreshQuoteClientOptions();
+    document.getElementById("quoteFormCard").scrollIntoView({behavior:"smooth"});
+  }
+  document.getElementById("newQuoteButton").addEventListener("click",openQuoteForm);
+  document.getElementById("cancelQuoteButton").addEventListener("click",()=>document.getElementById("quoteFormCard").hidden=true);
+  document.getElementById("addQuoteItem").addEventListener("click",()=>{
+    const description=document.getElementById("itemDescription").value.trim();
+    const quantity=number(document.getElementById("itemQuantity").value);
+    const volume=number(document.getElementById("itemVolume").value);
+    if(!description||quantity<=0||volume<0) return message(document.getElementById("quoteFormMessage"),"Informe descrição, quantidade e volume válidos.","error");
+    quoteItemsDraft.push({description,quantity,unit_volume_m3:volume});
+    document.getElementById("itemDescription").value="";
+    renderQuoteItems();
+  });
+  document.getElementById("quoteItemsBody").addEventListener("click",event=>{
+    const index=event.target.dataset.removeItem;
+    if(index!==undefined){quoteItemsDraft.splice(Number(index),1);renderQuoteItems();}
+  });
+  async function loadQuotes() {
+    if(!currentUser)return;
+    const {data,error}=await client.from("quotes").select("id,quote_number,client_id,status,move_type,origin_address,origin_city,destination_address,destination_city,planned_date,estimated_volume_m3,total_amount,notes,created_at,clients(name),quote_items(id,description,quantity,unit_volume_m3,total_volume_m3)").order("created_at",{ascending:false});
+    if(error){message(document.getElementById("quotesMessage"),"Não foi possível carregar os orçamentos. Confira as permissões.","error");return;}
+    quotesCache=data||[];
+    const term=(document.getElementById("quoteSearch").value||"").trim().toLocaleLowerCase("pt-BR");
+    const filtered=quotesCache.filter(q=>String(q.quote_number).includes(term)||(q.clients?.name||"").toLocaleLowerCase("pt-BR").includes(term));
+    document.getElementById("quoteCount").textContent=quotesCache.length+" orçamento(s)";
+    document.getElementById("quotesTableBody").innerHTML=filtered.length?filtered.map(q=>'<tr><td><strong>#'+q.quote_number+'</strong></td><td>'+escapeHtml(q.clients?.name||"—")+'</td><td>'+dateBR(q.planned_date)+'</td><td>'+number(q.estimated_volume_m3).toFixed(2)+' m³</td><td>'+money(q.total_amount)+'</td><td><select class="quote-status" data-status-id="'+q.id+'" aria-label="Status do orçamento">'+["draft","sent","approved","rejected","expired","cancelled"].map(s=>'<option value="'+s+'" '+(q.status===s?"selected":"")+'>'+quoteStatusLabel(s)+'</option>').join("")+'</select></td><td class="row-actions"><button class="table-action" data-print-quote="'+q.id+'">PDF / Imprimir</button><button class="table-action" data-schedule-quote="'+q.id+'">Agendar</button></td></tr>').join(""):'<tr><td colspan="7" class="empty-cell">Nenhum orçamento cadastrado.</td></tr>';
+    refreshQuoteClientOptions();
+    renderLoadPlanning();
+  }
+  document.getElementById("quoteSearch").addEventListener("input",loadQuotes);
+  document.getElementById("quoteForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=document.getElementById("saveQuoteButton");button.disabled=true;
+    const clientId=document.getElementById("quoteClient").value;
+    if(!clientId){button.disabled=false;return message(document.getElementById("quoteFormMessage"),"Selecione um cliente.","error");}
+    const volume=quoteItemsDraft.reduce((s,it)=>s+number(it.quantity)*number(it.unit_volume_m3),0);
+    const payload={client_id:clientId,status:"draft",move_type:document.getElementById("quoteType").value,origin_address:document.getElementById("quoteOrigin").value.trim()||null,origin_city:document.getElementById("quoteOriginCity").value.trim()||null,destination_address:document.getElementById("quoteDestination").value.trim()||null,destination_city:document.getElementById("quoteDestinationCity").value.trim()||null,planned_date:document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
+    try{
+      const {data,error}=await client.from("quotes").insert(payload).select("id").single();
+      if(error)throw error;
+      if(quoteItemsDraft.length){
+        const rows=quoteItemsDraft.map(it=>({quote_id:data.id,description:it.description,quantity:it.quantity,unit_volume_m3:it.unit_volume_m3}));
+        const result=await client.from("quote_items").insert(rows);
+        if(result.error)throw result.error;
+      }
+      await logActivity("Orçamento criado",{valor:payload.total_amount,volume_m3:volume},{client_id:clientId,quote_id:data.id});
+      document.getElementById("quoteFormCard").hidden=true;
+      message(document.getElementById("quotesMessage"),"Orçamento salvo com sucesso.","success");
+      await loadQuotes();
+    }catch(err){message(document.getElementById("quoteFormMessage"),"Falha ao salvar. "+(err.message||"Verifique os dados e permissões."),"error");}
+    finally{button.disabled=false;}
+  });
+  document.getElementById("quotesTableBody").addEventListener("change",async event=>{
+    const id=event.target.dataset.statusId;if(!id)return;
+    const status=event.target.value;
+    const {error}=await client.from("quotes").update({status,updated_at:new Date().toISOString()}).eq("id",id);
+    if(error){message(document.getElementById("quotesMessage"),"Não foi possível atualizar o status.","error");return;}
+    await logActivity("Status do orçamento alterado",{status},{quote_id:id});
+    message(document.getElementById("quotesMessage"),"Status atualizado.","success");
+    await loadQuotes();
+  });
+  function printQuote(q){
+    const items=q.quote_items||[];
+    const w=window.open("","_blank","width=900,height=700");
+    if(!w){message(document.getElementById("quotesMessage"),"Permita a abertura de janelas para gerar a impressão.","error");return;}
+    w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Orçamento #'+q.quote_number+'</title><style>body{font:14px Arial;color:#172943;margin:40px}h1{color:#172943}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}.total{font-size:22px;font-weight:bold;text-align:right;margin-top:30px}.muted{color:#667}</style><h1>AGOSTINHO TRANSPORTES</h1><p>Levando qualidade, trazendo fidelidade</p><hr><h2>Orçamento #'+q.quote_number+'</h2><p><b>Cliente:</b> '+escapeHtml(q.clients?.name||"")+'</p><p><b>Tipo:</b> '+escapeHtml(q.move_type||"")+' &nbsp; <b>Data prevista:</b> '+dateBR(q.planned_date)+'</p><p><b>Origem:</b> '+escapeHtml([q.origin_address,q.origin_city].filter(Boolean).join(" — "))+'</p><p><b>Destino:</b> '+escapeHtml([q.destination_address,q.destination_city].filter(Boolean).join(" — "))+'</p><table><thead><tr><th>Item</th><th>Qtd.</th><th>Volume unitário</th><th>Volume total</th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+escapeHtml(i.description)+'</td><td>'+i.quantity+'</td><td>'+number(i.unit_volume_m3).toFixed(3)+' m³</td><td>'+number(i.total_volume_m3).toFixed(3)+' m³</td></tr>').join("")+'</tbody></table><div class="total">Total: '+money(q.total_amount)+'</div><p><b>Volume estimado:</b> '+number(q.estimated_volume_m3).toFixed(3)+' m³</p><p class="muted">'+escapeHtml(q.notes||"")+'</p><script>window.onload=()=>window.print()<\/script></html>');
+    w.document.close();
+  }
+  document.getElementById("quotesTableBody").addEventListener("click",event=>{
+    const printId=event.target.dataset.printQuote;
+    const scheduleId=event.target.dataset.scheduleQuote;
+    if(printId){const q=quotesCache.find(x=>x.id===printId);if(q)printQuote(q);}
+    if(scheduleId){document.getElementById("moveQuote").value=scheduleId;document.getElementById("page-carga").scrollIntoView({behavior:"smooth"});showPage("carga");document.getElementById("moveForm").scrollIntoView({behavior:"smooth"});}
+  });
+  document.getElementById("calcTransport").addEventListener("input",updateCalc);
+  document.getElementById("calcPacking").addEventListener("input",updateCalc);
+  document.getElementById("calcExtra").addEventListener("input",updateCalc);
+  document.getElementById("calcDiscount").addEventListener("input",updateCalc);
+  function updateCalc(){const total=Math.max(0,number(document.getElementById("calcTransport").value)+number(document.getElementById("calcPacking").value)+number(document.getElementById("calcExtra").value)-number(document.getElementById("calcDiscount").value));document.getElementById("calcTotal").textContent=money(total);return total;}
+  document.getElementById("calcClear").addEventListener("click",()=>{["calcTransport","calcPacking","calcExtra","calcDiscount"].forEach(id=>document.getElementById(id).value=0);updateCalc();});
+  document.getElementById("calcUseQuote").addEventListener("click",()=>{if(!quotesCache.length)return message(document.getElementById("calcMessage"),"Crie um orçamento primeiro para usar esse valor.","error");const value=updateCalc();message(document.getElementById("calcMessage"),"Total calculado: "+money(value)+". Abra um novo orçamento e informe esse valor no campo total.","success");});
+  function renderLoadPlanning(){
+    const capacity=Math.max(0,number(document.getElementById("truckCapacity").value));
+    document.getElementById("loadTableBody").innerHTML=quotesCache.length?quotesCache.map(q=>{const pct=capacity>0?number(q.estimated_volume_m3)/capacity*100:0;return '<tr><td>#'+q.quote_number+'</td><td>'+escapeHtml(q.clients?.name||"—")+'</td><td>'+number(q.estimated_volume_m3).toFixed(3)+' m³</td><td>'+capacity.toFixed(1)+' m³</td><td>'+(capacity?pct.toFixed(1)+"%":"Informe a capacidade")+'</td></tr>';}).join(""):'<tr><td colspan="5" class="empty-cell">Nenhum orçamento disponível.</td></tr>';
+  }
+  document.getElementById("truckCapacity").addEventListener("input",renderLoadPlanning);
+  async function loadMoves(){
+    const {data,error}=await client.from("moves").select("id,quote_id,status,scheduled_start,truck_label,helper_count,operational_notes,quotes(quote_number,clients(name))").order("scheduled_start",{ascending:true});
+    if(error){message(document.getElementById("moveMessage"),"Não foi possível consultar a agenda.","error");return;}
+    movesCache=data||[];
+    document.getElementById("movesTableBody").innerHTML=movesCache.length?movesCache.map(m=>'<tr><td>'+ (m.scheduled_start?new Date(m.scheduled_start).toLocaleString("pt-BR"):"—")+'</td><td>#'+(m.quotes?.quote_number||"—")+' '+escapeHtml(m.quotes?.clients?.name||"")+'</td><td>'+escapeHtml(m.truck_label||"—")+'</td><td>'+(m.helper_count??"—")+'</td><td><select data-move-status="'+m.id+'">'+["scheduled","confirmed","in_progress","completed","cancelled"].map(s=>'<option value="'+s+'" '+(m.status===s?"selected":"")+'>'+({scheduled:"Agendado",confirmed:"Confirmado",in_progress:"Em andamento",completed:"Concluído",cancelled:"Cancelado"}[s])+'</option>').join("")+'</select></td><td><span class="status-pill">'+(m.status==="completed"?"Concluído":"Operação")+'</span></td></tr>').join(""):'<tr><td colspan="6" class="empty-cell">Nenhuma mudança agendada.</td></tr>';
+  }
+  document.getElementById("moveForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const quoteId=document.getElementById("moveQuote").value;
+    const scheduled=document.getElementById("moveDate").value;
+    if(!quoteId||!scheduled)return message(document.getElementById("moveMessage"),"Selecione um orçamento e a data da mudança.","error");
+    const payload={quote_id:quoteId,scheduled_start:new Date(scheduled).toISOString(),truck_label:document.getElementById("moveTruck").value.trim()||null,helper_count:document.getElementById("moveHelpers").value===""?null:Number(document.getElementById("moveHelpers").value),operational_notes:document.getElementById("moveNotes").value.trim()||null,created_by:currentUser.id};
+    const {data,error}=await client.from("moves").insert(payload).select("id").single();
+    if(error)return message(document.getElementById("moveMessage"),"Não foi possível agendar. Talvez já exista uma operação para este orçamento.","error");
+    await logActivity("Mudança agendada",{data:payload.scheduled_start},{quote_id:quoteId,move_id:data.id});
+    message(document.getElementById("moveMessage"),"Mudança agendada.","success");event.target.reset();await loadMoves();
+  });
+  document.getElementById("movesTableBody").addEventListener("change",async event=>{
+    const id=event.target.dataset.moveStatus;if(!id)return;
+    const {error}=await client.from("moves").update({status:event.target.value,updated_at:new Date().toISOString()}).eq("id",id);
+    if(error){message(document.getElementById("moveMessage"),"Não foi possível atualizar o serviço.","error");return;}
+    await logActivity("Status da mudança alterado",{status:event.target.value},{move_id:id});await loadMoves();
+  });
+  const settingsKey="agostinho-system-settings-v1";
+  function loadSettings(){try{const s=JSON.parse(localStorage.getItem(settingsKey)||"{}");for(const [key,id] of Object.entries({company:"settingCompany",phone:"settingPhone",email:"settingEmail",slogan:"settingSlogan",footer:"settingFooter"}))if(s[key]!==undefined)document.getElementById(id).value=s[key];}catch(_){}}
+  document.getElementById("settingsForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const s={company:document.getElementById("settingCompany").value.trim(),phone:document.getElementById("settingPhone").value.trim(),email:document.getElementById("settingEmail").value.trim(),slogan:document.getElementById("settingSlogan").value.trim(),footer:document.getElementById("settingFooter").value.trim()};
+    localStorage.setItem(settingsKey,JSON.stringify(s));message(document.getElementById("settingsMessage"),"Preferências salvas neste navegador.","success");
+  });
+  document.getElementById("signOutSettings").addEventListener("click",()=>logoutButton.click());
+  document.getElementById("quoteSearch").value="";
+  loadSettings();
+  const originalShowPage=showPage;
+  // Os módulos só consultam o banco após autenticação válida.
+  const moduleNav=document.querySelectorAll('.nav-link[data-page]');
+  moduleNav.forEach(link=>link.addEventListener("click",()=>{if(link.dataset.page==="orcamentos"){loadClients().then(loadQuotes);}if(link.dataset.page==="carga"){loadClients().then(loadQuotes).then(loadMoves);}}));
+  const previousSetSignedIn=setSignedIn;
+
   const now = new Date();
   document.getElementById("todayLabel").textContent = new Intl.DateTimeFormat("pt-BR", { weekday:"long", day:"2-digit", month:"long" }).format(now);
   document.getElementById("yearLabel").textContent = now.getFullYear();
