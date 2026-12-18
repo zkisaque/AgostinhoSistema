@@ -110,3 +110,9 @@
 .catalog-add-button{appearance:none;-webkit-appearance:none;border:1px solid #d7e0eb!important;border-radius:8px!important;background:#fff!important;color:#243a57!important;padding:10px 14px!important;font:600 13px "DM Sans",sans-serif!important;cursor:pointer;box-shadow:none!important;transition:background .15s,border-color .15s}
 .catalog-add-button:hover{background:#f1f5fa!important;border-color:#aabbd0!important}
 .catalog-add-button:focus-visible{outline:3px solid rgba(240,160,74,.35);outline-offset:2px}
+
+
+/* Opção de uso de mantas */
+.packing-item .packing-check{display:flex;align-items:center;gap:9px;cursor:pointer}
+.packing-item .packing-check input{width:16px;height:16px;min-width:16px;margin:0;accent-color:#d98a32}
+.packing-item input:disabled{background:#f1f3f6;color:#9aa4b2;cursor:not-allowed}
