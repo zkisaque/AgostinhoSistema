@@ -290,13 +290,27 @@
     select.innerHTML='<option value="">Selecione um cliente</option>'+opts;
     moveSelect.innerHTML='<option value="">Selecione um orçamento</option>'+quotesCache.filter(q=>q.status==="approved"||q.status==="sent").map(q=>'<option value="'+q.id+'">#'+q.quote_number+' — '+escapeHtml(q.clients?.name||"Cliente")+'</option>').join("");
   }
+  // Catálogo ampliado de cubagem: valores indicativos em m³ por unidade.
+  // Ajustar conforme medidas reais, desmontagem e embalagem.
   const itemCatalog={
-    "Quarto":[["Cama box casal",1.15],["Cama de solteiro",0.75],["Guarda-roupa GG",2.3],["Guarda-roupa médio",1.6],["Cômoda",0.55],["Criado-mudo",0.18],["Colchão casal",0.45]],
-    "Sala":[["Sofá 4 lugares",2.2],["Sofá 3 lugares",1.8],["Poltrona",0.7],["Rack",0.65],["Mesa de centro",0.35],["Estante",0.9]],
-    "Cozinha":[["Mesa de jantar",1.1],["Cadeira",0.18],["Armário de cozinha",1.4],["Balcão",0.7]],
-    "Eletrodomésticos":[["Geladeira",1.0],["Freezer",0.8],["Fogão",0.45],["Máquina de lavar",0.6],["Micro-ondas",0.12],["TV",0.18]],
-    "Escritório":[["Mesa de escritório",0.65],["Cadeira de escritório",0.3],["Arquivo",0.5],["Computador",0.12]],
-    "Diversos":[["Caixa média",0.12],["Bicicleta",0.45],["Ventilador",0.18],["Planta / vaso",0.25]]
+    "Quarto":[
+      ["Cama box casal",1.15],["Cama de solteiro",0.75],["Cama casal desmontada",0.8],["Cama queen",1.9],["Cama king",2.2],["Cama beliche",2.1],["Cama infantil",0.4],["Berço com colchão",0.6],["Colchão casal",0.8],["Colchão solteiro",0.5],["Colchão queen/king",1.0],["Guarda-roupa 2 portas desmontado",1.2],["Guarda-roupa 3 portas desmontado",1.5],["Guarda-roupa 4 portas",2.2],["Guarda-roupa 6 portas",3.0],["Guarda-roupa montado",2.4],["Cômoda",0.55],["Criado-mudo",0.18],["Penteadeira",0.7],["Cabeceira de cama",0.35],["Sapateira",0.45],["Baú de quarto",0.4],["Cabideiro",0.3],["Mancebo",0.15],["Poltrona de quarto",0.5]
+    ],
+    "Sala":[
+      ["Sofá 2 lugares",1.0],["Sofá 3 lugares",1.5],["Sofá 4 lugares",2.0],["Sofá retrátil/reclinável",2.2],["Sofá de canto",2.2],["Poltrona simples",0.5],["Poltrona estofada",0.7],["Puff/banqueta",0.1],["Rack para TV",0.65],["Painel de TV",0.45],["Mesa de centro",0.3],["Mesa lateral/de canto",0.1],["Aparador",0.6],["Estante alta",0.6],["Estante baixa",0.3],["Cristaleira",0.8],["Buffet grande",1.2],["Buffet pequeno",0.6],["Bar pequeno",0.6],["Bar grande",1.0],["Baú",0.4],["Tapete grande",0.3],["Tapete pequeno",0.1],["Espelho grande",0.2],["Quadro grande",0.2],["Quadro médio",0.1],["Luminária de piso",0.2],["Relógio de pé",0.6],["Biombo",0.4],["Mesa console",0.5]
+    ],
+    "Cozinha":[
+      ["Mesa de jantar",1.0],["Mesa de cozinha",0.3],["Cadeira de jantar",0.2],["Cadeira com braço",0.3],["Banqueta",0.1],["Balcão",0.5],["Armário de cozinha",1.4],["Armário paneleiro",1.1],["Armário de parede",0.2],["Cristaleira/buffet",0.8],["Carrinho de chá",0.1],["Fruteira",0.15],["Adega pequena",0.25],["Lixeira grande",0.1],["Mesa dobrável",0.25],["Banco de cozinha",0.2]
+    ],
+    "Eletrodomésticos":[
+      ["Geladeira pequena",1.0],["Geladeira duplex",1.3],["Geladeira grande",1.5],["Freezer horizontal",0.8],["Freezer vertical",1.0],["Fogão 4 bocas",0.3],["Fogão 6 bocas",0.6],["Cooktop",0.15],["Forno elétrico",0.2],["Micro-ondas",0.1],["Lava-louças",0.5],["Máquina de lavar",0.6],["Máquina lava e seca",0.7],["Secadora",0.5],["Tanquinho",0.4],["Ar-condicionado",0.3],["Aquecedor",0.2],["Ventilador",0.1],["Aspirador de pó",0.2],["Purificador de água",0.15],["Bebedouro",0.25],["Exaustor/coifa",0.2],["Máquina de costura",0.3],["Tábua de passar",0.1],["Enceradeira",0.1],["Churrasqueira elétrica",0.25]
+    ],
+    "Escritório":[
+      ["Mesa de escritório",0.65],["Escrivaninha pequena",0.6],["Escrivaninha grande",1.0],["Cadeira de escritório",0.3],["Arquivo",0.5],["Arquivo de aço",0.6],["Gaveteiro",0.25],["Armário de escritório",0.8],["Estante de aço",1.0],["Bancada",0.3],["Computador desktop",0.12],["Monitor",0.08],["Impressora pequena",0.15],["Impressora grande",0.3],["Copiadora",0.5],["Scanner",0.12],["Nobreak",0.1],["Telefone/fax",0.1],["Fragmentadora de papel",0.15],["Mapoteca",0.5]
+    ],
+    "Diversos":[
+      ["Caixa pequena",0.05],["Caixa média",0.08],["Caixa grande",0.12],["Caixa plástica",0.08],["Caixa de livros",0.06],["Caixa de louças/frágeis",0.1],["Caixa de mudança reforçada",0.15],["Mala pequena",0.08],["Mala grande",0.15],["Bicicleta",0.45],["Bicicleta infantil",0.25],["Patinete",0.12],["Esteira ergométrica",0.8],["Bicicleta ergométrica",0.6],["Aparelho de ginástica",0.9],["Piano vertical",2.5],["Piano de cauda",3.3],["Órgão musical",0.8],["Banco de piano",0.2],["Instrumento musical em estojo",0.15],["TV até 32 polegadas",0.06],["TV 40 a 43 polegadas",0.1],["TV 50 a 55 polegadas",0.18],["TV 60 a 65 polegadas",0.27],["TV 70 a 75 polegadas",0.45],["TV 85 polegadas",0.64],["Aparelho de som",0.3],["Caixa de som",0.12],["Videogame",0.08],["Lâmpada/abajur",0.1],["Planta pequena",0.08],["Planta grande/vaso",0.3],["Escada doméstica",0.15],["Carrinho de bebê",0.3],["Cadeira infantil",0.2],["Cofre",0.5],["Máquina de costura portátil",0.1],["Tanquinho/centrífuga",0.4],["Churrasqueira",0.35],["Mesa de área externa",0.5],["Cadeira de área externa",0.2],["Conjunto varanda (mesa e cadeiras)",0.9],["Mangueira enrolada",0.05],["Ferramentas em caixa",0.15],["Armário de ferramentas",0.7],["Balcão expositor",0.8],["Banco comprido",0.3],["Espelho de corpo inteiro",0.2]
+    ]
   };
   function refreshItemPresets(){
     const category=document.getElementById("itemCategory").value;
