@@ -6,6 +6,66 @@
   const loginButton = document.getElementById("loginButton");
   const loginMessage = document.getElementById("loginMessage");
   const logoutButton = document.getElementById("logoutButton");
+  const setupForm = document.getElementById("setupForm");
+  const setupButton = document.getElementById("setupButton");
+  const setupMessage = document.getElementById("setupMessage");
+  document.getElementById("showSetupButton").addEventListener("click", () => {
+    loginForm.hidden = true;
+    document.getElementById("showSetupButton").hidden = true;
+    setupForm.hidden = false;
+    message(setupMessage, "");
+  });
+  document.getElementById("backToLoginButton").addEventListener("click", () => {
+    setupForm.hidden = true;
+    loginForm.hidden = false;
+    document.getElementById("showSetupButton").hidden = false;
+  });
+  setupForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!client) return message(setupMessage, "Conexão indisponível. Atualize a página.", "error");
+    const fullName = document.getElementById("setupFullName").value.trim();
+    const username = document.getElementById("setupUsername").value.trim().toLowerCase();
+    const password = document.getElementById("setupPassword").value;
+    const confirmation = document.getElementById("setupPasswordConfirm").value;
+    const setupCode = document.getElementById("setupCode").value.trim();
+    if (password !== confirmation) return message(setupMessage, "As senhas não coincidem.", "error");
+    if (!/^[a-z0-9._-]{3,40}$/.test(username)) return message(setupMessage, "Use de 3 a 40 caracteres no usuário (letras, números, ponto, hífen ou sublinhado).", "error");
+    if (password.length < 10) return message(setupMessage, "A senha precisa ter pelo menos 10 caracteres.", "error");
+    setupButton.disabled = true;
+    setupButton.textContent = "Criando conta...";
+    message(setupMessage, "Configurando seu acesso de administrador...");
+    try {
+      const response = await fetch(config.supabaseUrl + "/functions/v1/bootstrap-owner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": config.supabasePublishableKey },
+        body: JSON.stringify({ username, password, fullName, setupCode })
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        message(setupMessage, result.error || "Não foi possível criar a conta.", "error");
+        return;
+      }
+      const { data, error } = await client.auth.signInWithPassword({ email: username + "@agostinho.local", password });
+      if (error || !data.user) {
+        message(setupMessage, "Conta criada. Volte ao login e entre com seu usuário e senha.", "success");
+        setupForm.hidden = true;
+        loginForm.hidden = false;
+        document.getElementById("showSetupButton").hidden = true;
+        document.getElementById("loginUsername").value = username;
+        return;
+      }
+      const allowed = await verifyMembership(data.user);
+      if (allowed) {
+        setupForm.reset();
+        message(setupMessage, "Conta criada e acesso liberado.", "success");
+      }
+    } catch (_) {
+      message(setupMessage, "Falha de conexão ao criar a conta. Tente novamente.", "error");
+    } finally {
+      setupButton.disabled = false;
+      setupButton.innerHTML = 'Criar conta e entrar <span>→</span>';
+    }
+  });
   const supabaseLib = window.supabase;
   const client = config.supabaseUrl && config.supabasePublishableKey && supabaseLib
     ? supabaseLib.createClient(config.supabaseUrl, config.supabasePublishableKey)
