@@ -358,17 +358,16 @@
     const fuelPrice=number(document.getElementById("fuelPrice").value);
     const fuel=distance/efficiency*fuelPrice;
     const helpers=number(document.getElementById("helperCountQuote").value);
-    const hours=number(document.getElementById("helperHoursQuote").value);
     const dailyRate=number(document.getElementById("helperRateQuote").value);
-    const extraRate=number(document.getElementById("helperExtraRate").value);
-    const helperExtra=Math.max(0,hours-8)*extraRate*helpers;
-    const labor=helpers*dailyRate+helperExtra;
-    const access={origin_floor:number(document.getElementById("originFloor").value),origin_elevator:document.getElementById("originElevator").value==="yes",destination_floor:number(document.getElementById("destinationFloor").value),destination_elevator:document.getElementById("destinationElevator").value==="yes",internal_carry_distance_m:number(document.getElementById("carryDistance").value)};
+    const organizers=number(document.getElementById("organizerCountQuote").value);
+    const organizerRate=number(document.getElementById("organizerRateQuote").value);
+    const labor=helpers*dailyRate+organizers*organizerRate;
+    const access={origin_floor:number(document.getElementById("originFloor").value),origin_elevator:document.getElementById("originElevator").value==="yes",destination_floor:number(document.getElementById("destinationFloor").value),destination_elevator:document.getElementById("destinationElevator").value==="yes"};
     const meals=number(document.getElementById("driverMealCost").value);
     const tolls=number(document.getElementById("tollCost").value);
-    const materials=number(document.getElementById("materialsCost").value);
+    const materials=0;
     const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Mantas"];
-    const packaging=packagingNames.map((name,i)=>({name,quantity:number(document.getElementById("packQty"+i).value),unit_price:number(document.getElementById("packPrice"+i).value),total:number(document.getElementById("packQty"+i).value)*number(document.getElementById("packPrice"+i).value)}));
+    const packaging=packagingNames.map((name,i)=>({name,unit:i===0?document.getElementById("packUnit0").value:"unidade",quantity:number(document.getElementById("packQty"+i).value),unit_price:number(document.getElementById("packPrice"+i).value),total:number(document.getElementById("packQty"+i).value)*number(document.getElementById("packPrice"+i).value)}));
     const packagingTotal=packaging.reduce((sum,item)=>sum+item.total,0);
     const other=number(document.getElementById("otherCost").value);
     const subtotal=fuel+labor+meals+tolls+materials+packagingTotal+other;
@@ -381,7 +380,7 @@
     set("sumFuel",fuel);set("sumHelpers",labor);set("sumMeals",meals);set("sumTolls",tolls);set("sumMaterials",materials+packagingTotal);set("sumOther",other);set("sumSubtotal",subtotal);set("sumProfit",profit);
     document.getElementById("quoteAmount").value=total.toFixed(2);
     document.getElementById("quoteAmountDisplay").textContent=money(total);
-    return {distance_km:distance,fuel_estimate:fuel,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,access,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,hours,helper_daily_rate:dailyRate,helper_extra_rate:extraRate,driver_meal:meals,labor,meals,tolls,materials,packaging,packaging_total:packagingTotal,other,subtotal,profit_value:profit,profit,total}};
+    return {distance_km:distance,fuel_estimate:fuel,cost_breakdown:{vehicle:document.getElementById("fuelVehicle").value,access,fuel_efficiency_km_l:efficiency,fuel_price_per_l:fuelPrice,fuel_liters:distance/efficiency,helpers,helper_daily_rate:dailyRate,organizers,organizer_daily_rate:organizerRate,driver_meal:meals,labor,meals,tolls,materials,packaging,packaging_total:packagingTotal,other,subtotal,profit_value:profit,profit,total}};
   }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
@@ -391,17 +390,13 @@
     document.getElementById("quoteVolumeTotal").innerHTML="<span>VOLUME TOTAL DA MUDANÇA</span><strong>"+total.toFixed(3).replace(".",",")+" m³</strong>";
     quoteCostCalculation();
   }
-  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperHoursQuote","helperRateQuote","helperExtraRate","driverMealCost","tollCost","materialsCost","otherCost","profitValue",...Array.from({length:5},(_,i)=>["packQty"+i,"packPrice"+i]).flat()];
+  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","otherCost","profitValue",...Array.from({length:5},(_,i)=>["packQty"+i,"packPrice"+i]).flat()];
   costInputs.forEach(id=>document.getElementById(id).addEventListener("input",quoteCostCalculation));
+  document.getElementById("packUnit0").addEventListener("change",()=>{const kg=document.getElementById("packUnit0").value==="kg";document.getElementById("packQtyLabel0").firstChild.textContent=kg?"Quilos (kg)":"Quantidade";document.getElementById("packPriceLabel0").firstChild.textContent=kg?"Preço por kg (R$)":"Preço por unidade (R$)";document.getElementById("packQty0").step=kg?"0.1":"1";quoteCostCalculation();});
   document.getElementById("fuelVehicle").addEventListener("change",()=>{
     const truck=document.getElementById("fuelVehicle").value==="truck";
     document.getElementById("fuelEfficiency").value=truck?"7.5":"8";
     document.getElementById("fuelPrice").value=truck?"6.80":"4.10";
-    quoteCostCalculation();
-  });
-  document.getElementById("helperHoursQuote").addEventListener("change",()=>{
-    const hours=number(document.getElementById("helperHoursQuote").value);
-    document.getElementById("helperRateQuote").value=hours<=6?"70":"80";
     quoteCostCalculation();
   });
   function updateRouteLink(){
@@ -425,14 +420,16 @@
     document.getElementById("originElevator").value="yes";
     document.getElementById("destinationFloor").value="0";
     document.getElementById("destinationElevator").value="yes";
-    document.getElementById("carryDistance").value="0";
     document.getElementById("helperCountQuote").value="0";
-    document.getElementById("helperHoursQuote").value="6";
     document.getElementById("helperRateQuote").value="70";
-    document.getElementById("helperExtraRate").value="10";
+    document.getElementById("organizerCountQuote").value="0";
+    document.getElementById("organizerRateQuote").value="0";
+    document.getElementById("packUnit0").value="unidade";
+    document.getElementById("packQtyLabel0").firstChild.textContent="Quantidade";
+    document.getElementById("packPriceLabel0").firstChild.textContent="Preço por unidade (R$)";
+    document.getElementById("packQty0").step="1";
     document.getElementById("driverMealCost").value="30";
     document.getElementById("tollCost").value="0";
-    document.getElementById("materialsCost").value="0";
     document.getElementById("otherCost").value="0";
     document.getElementById("profitValue").value="0";
     for(let i=0;i<5;i++){document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value="0";}
@@ -515,8 +512,8 @@
     const w=window.open("","_blank","width=900,height=700");
     if(!w){message(document.getElementById("quotesMessage"),"Permita a abertura de janelas para gerar a impressão.","error");return;}
     const itemRows=items.map(i=>'<tr><td>'+escapeHtml(i.category||'')+' — '+escapeHtml(i.description)+'</td><td>'+i.quantity+'</td><td>'+number(i.unit_volume_m3).toFixed(3)+' m³</td><td>'+number(i.total_volume_m3).toFixed(3)+' m³</td></tr>').join("");
-    const packagingRows=(cost.packaging||[]).filter(x=>number(x.quantity)>0).map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+x.quantity+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.total)+'</td></tr>').join("");
-    const operational=internal?'<h2>Ficha interna da operação</h2><p><b>Andar na origem:</b> '+number(access.origin_floor)+'º &nbsp; <b>Elevador na origem:</b> '+(access.origin_elevator?'Sim':'Não')+'</p><p><b>Andar no destino:</b> '+number(access.destination_floor)+'º &nbsp; <b>Elevador no destino:</b> '+(access.destination_elevator?'Sim':'Não')+'</p><p><b>Distância de transporte interno:</b> '+number(access.internal_carry_distance_m)+' m</p><p><b>Quantidade de ajudantes:</b> '+number(cost.helpers)+'</p><p><b>Horas previstas:</b> '+number(cost.hours)+'</p><h3>Materiais de embalagem</h3><table><thead><tr><th>Material</th><th>Quantidade</th><th>Preço unitário</th><th>Total</th></tr></thead><tbody>'+packagingRows+'</tbody></table><p><b>Alimentação motorista/equipe:</b> '+money(cost.driver_meal)+'</p><p><b>Pedágios:</b> '+money(cost.tolls)+' &nbsp; <b>Combustível:</b> '+money(q.fuel_estimate)+'</p><p><b>Custo operacional:</b> '+money(cost.subtotal)+' &nbsp; <b>Lucro:</b> '+money(cost.profit_value??cost.profit)+'</p>':'';
+    const packagingRows=(cost.packaging||[]).filter(x=>number(x.quantity)>0).map(x=>'<tr><td>'+escapeHtml(x.name)+'</td><td>'+x.quantity+' '+(x.unit==='kg'?'kg':'un.')+'</td><td>'+money(x.unit_price)+'</td><td>'+money(x.total)+'</td></tr>').join("");
+    const operational=internal?'<h2>Ficha interna da operação</h2><p><b>Andar na origem:</b> '+number(access.origin_floor)+'º &nbsp; <b>Elevador na origem:</b> '+(access.origin_elevator?'Sim':'Não')+'</p><p><b>Andar no destino:</b> '+number(access.destination_floor)+'º &nbsp; <b>Elevador no destino:</b> '+(access.destination_elevator?'Sim':'Não')+'</p><p><b>Quantidade de ajudantes:</b> '+number(cost.helpers)+'</p><p><b>Quantidade de organizers:</b> '+number(cost.organizers)+'</p><h3>Materiais de embalagem</h3><table><thead><tr><th>Material</th><th>Quantidade</th><th>Preço unitário</th><th>Total</th></tr></thead><tbody>'+packagingRows+'</tbody></table><p><b>Alimentação motorista/equipe:</b> '+money(cost.driver_meal)+'</p><p><b>Pedágios:</b> '+money(cost.tolls)+' &nbsp; <b>Combustível:</b> '+money(q.fuel_estimate)+'</p><p><b>Custo operacional:</b> '+money(cost.subtotal)+' &nbsp; <b>Lucro:</b> '+money(cost.profit_value??cost.profit)+'</p>':'';
     const title=internal?'Ficha interna da mudança #':'Orçamento #';
     const notes=internal?'<p><b>Observações internas:</b> '+escapeHtml(q.notes||"")+'</p>':'<p class="muted">'+escapeHtml(q.notes||"")+'</p>';
     w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>'+title+q.quote_number+'</title><style>body{font:14px Arial;color:#172943;margin:40px}h1{color:#172943}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}.total{font-size:22px;font-weight:bold;text-align:right;margin-top:30px}.muted{color:#667}</style><h1>AGOSTINHO TRANSPORTES</h1><p>Levando qualidade, trazendo fidelidade</p><hr><h2>'+title+q.quote_number+'</h2><p><b>Cliente:</b> '+escapeHtml(q.clients?.name||"")+'</p><p><b>Tipo:</b> '+escapeHtml(q.move_type||"")+' &nbsp; <b>Data prevista:</b> '+dateBR(q.planned_date)+'</p><p><b>Origem:</b> '+escapeHtml([q.origin_address,q.origin_city].filter(Boolean).join(" — "))+'</p><p><b>Destino:</b> '+escapeHtml([q.destination_address,q.destination_city].filter(Boolean).join(" — "))+'</p><table><thead><tr><th>Item</th><th>Qtd.</th><th>Volume unitário</th><th>Volume total</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="total">Total: '+money(q.total_amount)+'</div><p><b>Volume estimado:</b> '+number(q.estimated_volume_m3).toFixed(3)+' m³ &nbsp; <b>Distância:</b> '+number(q.distance_km).toFixed(1)+' km</p><p><b>Combustível estimado:</b> '+money(q.fuel_estimate)+'</p>'+operational+notes+'<script>window.onload=()=>window.print()<\\/script></html>');
