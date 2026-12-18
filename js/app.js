@@ -427,6 +427,24 @@
   moduleNav.forEach(link=>link.addEventListener("click",()=>{if(link.dataset.page==="orcamentos"){loadClients().then(loadQuotes);}if(link.dataset.page==="carga"){loadClients().then(loadQuotes).then(loadMoves);}}));
   const previousSetSignedIn=setSignedIn;
 
+
+  async function loadDashboard(){
+    if(!currentUser)return;
+    const [c,q,m,approved,activity]=await Promise.all([
+      client.from("clients").select("id",{count:"exact",head:true}),
+      client.from("quotes").select("id",{count:"exact",head:true}),
+      client.from("moves").select("id",{count:"exact",head:true}),
+      client.from("quotes").select("id",{count:"exact",head:true}).eq("status","approved"),
+      client.from("activity_history").select("action,details,created_at").order("created_at",{ascending:false}).limit(6)
+    ]);
+    document.getElementById("dashClients").textContent=c.count??"—";
+    document.getElementById("dashQuotes").textContent=q.count??"—";
+    document.getElementById("dashMoves").textContent=m.count??"—";
+    document.getElementById("dashApproved").textContent=approved.count??"—";
+    const host=document.getElementById("dashboardActivity");
+    if(activity.error){host.innerHTML='<p class="empty-cell">Histórico indisponível.</p>';return;}
+    host.innerHTML=activity.data?.length?activity.data.map(x=>'<div class="activity-row"><strong>'+escapeHtml(x.action)+'</strong><small>'+new Date(x.created_at).toLocaleString("pt-BR")+'</small></div>').join(""):'<p class="empty-cell">Nenhuma atividade registrada ainda.</p>';
+  }
   const now = new Date();
   document.getElementById("todayLabel").textContent = new Intl.DateTimeFormat("pt-BR", { weekday:"long", day:"2-digit", month:"long" }).format(now);
   document.getElementById("yearLabel").textContent = now.getFullYear();
