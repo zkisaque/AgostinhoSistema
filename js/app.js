@@ -481,11 +481,15 @@
     message(document.getElementById("catalogMessage"),"Item salvo no catálogo deste navegador.","success");
   });
   const extraPackagingNames=["Lonas","Colchonetes","Enchimento","Saco para colchão","Cantoneiras","Cantoneiras macias","Papelão para móveis","Caixas plásticas com tampa","Caixas de papelão","Sacos plásticos","Lacres","Etiquetas","Ferramentas","Estiletes","Caixas para televisão","Cabideiro sustentável","Cabideiro descartável","Carrinhos","Capas de sofá","Capas de colchão"];
-  function paymentCalculations(base){
-    // Modalidades principais da planilha: W15 é o preço à vista.
+  function paymentCalculations(base,alternatives={}){
     const cash=base, debit=base*1.02, credit=base*1.05;
     const three=base*1.1426, six=three*1.045, twelve=six*1.10;
-    const rows=[["À vista",cash,"Pagamento único"],["Débito",debit,"Pagamento único"],["Crédito à vista",credit,"Pagamento único"],["3x sem juros",three,"3 × "+money(three/3)],["6x sem juros",six,"6 × "+money(six/6)],["12x",twelve,"12 × "+money(twelve/12)]];
+    const rows=[["À vista (W15)",cash,"Pagamento único"],["Débito (W17)",debit,"Pagamento único"],["Crédito à vista (W19)",credit,"Pagamento único"],["3x (Z15)",three,"3 × "+money(three/3)],["6x (Z19)",six,"6 × "+money(six/6)],["12x (Z25)",twelve,"12 × "+money(twelve/12)]];
+    if(alternatives.N20!==undefined)rows.push(["Base alternativa (N20)",alternatives.N20,"N18 + 1,995%"]);
+    if(alternatives.N19!==undefined)rows.push(["Crédito parcelado alternativo (N19)",alternatives.N19,"N20 + 14%"]);
+    if(alternatives.O18!==undefined)rows.push(["Total alternativo O18",alternatives.O18,"N18 + 4%"]);
+    if(alternatives.P18!==undefined)rows.push(["Total alternativo P18",alternatives.P18,"N18 + 14,26%"]);
+    if(alternatives.Q18!==undefined)rows.push(["Total alternativo Q18",alternatives.Q18,"P18 + 4%"]);
     const body=document.getElementById("paymentOptionsBody");
     if(body)body.innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td><strong>'+money(r[1])+'</strong></td><td>'+r[2]+'</td></tr>').join("");
     return {rates:{cash:0,debit:2,credit:5,three_installments:14.26,six_extra_on_three:4.5,twelve_extra_on_six:10},options:rows.map(r=>({method:r[0],total:Number(r[1].toFixed(2)),installment:r[2]}))};
@@ -525,7 +529,8 @@
     // Caminho alternativo da planilha: N18 omite N2 (organizer).
     const N18=Object.entries(N).filter(([k])=>k!=="organizer").reduce((sum,[,v])=>sum+v,0);
     const N20=N18*1.01995, N19=N20*1.14;
-    const payments=paymentCalculations(total);
+    const O18=N18*1.04, P18=N18*1.1426, Q18=P18*1.04;
+    const payments=paymentCalculations(total,{N20,N19,O18,P18,Q18});
     document.getElementById("packingTotal").textContent="Total de embalagens: "+money(N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha);
     document.getElementById("fuelEstimate").textContent="Combustível: caminhão "+money(fuel)+" + carro "+money(carFuel);
     const set=(id,value)=>document.getElementById(id).textContent=money(value);
@@ -534,7 +539,7 @@
     set("sumOther",other);set("sumSubtotal",transport+labor+materials+mountCost);set("sumProfit",profit);
     document.getElementById("quoteAmount").value=total.toFixed(2);
     document.getElementById("quoteAmountDisplay").textContent=money(total);
-    return {distance_km:distance,fuel_estimate:fuel+carFuel,payments,cost_breakdown:{vehicle:"truck",access,truck_km:distance,car_km:carDistance,truck_fuel:fuel,car_fuel:carFuel,helpers,helper_daily_rate:225,organizers,organizer_daily_rate:300,food_quantity:mealsQty,food_unit_price:30,meals:N.food,labor:N.helpers+N.organizer,tolls,freight,other,mount_cost:mountCost,materials:{bubble_m:packQty("packQty1"),stretch_kg:packQty("packQty0"),tape_m:packQty("packQty5"),furniture_cardboard:packQty("extraPackQty6"),boxes:packQty("packQty2"),manilha_kg:packQty("packQty3")},packaging:[{name:"Plástico-bolha",unit:"m",quantity:packQty("packQty1"),unit_price:1,total:N.bubble},{name:"Stretch",unit:"kg",quantity:packQty("packQty0"),unit_price:40,total:N.stretch},{name:"Fita adesiva 100m",unit:"m",quantity:packQty("packQty5"),unit_price:.062,total:N.tape},{name:"Papelão para móveis",unit:"unidade",quantity:packQty("extraPackQty6"),unit_price:2.25,total:N.furniture_cardboard},{name:"Caixa de papelão",unit:"unidade",quantity:packQty("packQty2"),unit_price:3.75,total:N.boxes},{name:"Papel-manilha",unit:"kg",quantity:packQty("packQty3"),unit_price:7,total:N.manilha}],packaging_total:N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha,mantas_used:document.getElementById("packUse4").value==="yes",operational_estimates:operationalEstimates,subtotal:transport+labor+materials+mountCost,profit_value:profit,total,spreadsheet_calculations:{N,O,P,Q,N18,N20,N19,O18:N18*1.04,P18:N18*1.1426,Q18:N18*1.1426*1.04,transport_at_sight:transport,labor_at_sight:labor,montador:mountCost,materials_at_sight:materials,total_at_sight:total,prazo_transport:prazoTransport,prazo_labor:prazoLabor,prazo_materials:prazoMaterials,total_prazo:prazoTransport+prazoLabor+mountCost+prazoMaterials}}};
+    return {distance_km:distance,fuel_estimate:fuel+carFuel,payments,cost_breakdown:{vehicle:"truck",access,truck_km:distance,car_km:carDistance,truck_fuel:fuel,car_fuel:carFuel,helpers,helper_daily_rate:225,organizers,organizer_daily_rate:300,food_quantity:mealsQty,food_unit_price:30,meals:N.food,labor:N.helpers+N.organizer,tolls,freight,other,mount_cost:mountCost,materials:{bubble_m:packQty("packQty1"),stretch_kg:packQty("packQty0"),tape_m:packQty("packQty5"),furniture_cardboard:packQty("extraPackQty6"),boxes:packQty("packQty2"),manilha_kg:packQty("packQty3")},packaging:[{name:"Plástico-bolha",unit:"m",quantity:packQty("packQty1"),unit_price:1,total:N.bubble},{name:"Stretch",unit:"kg",quantity:packQty("packQty0"),unit_price:40,total:N.stretch},{name:"Fita adesiva 100m",unit:"m",quantity:packQty("packQty5"),unit_price:.062,total:N.tape},{name:"Papelão para móveis",unit:"unidade",quantity:packQty("extraPackQty6"),unit_price:2.25,total:N.furniture_cardboard},{name:"Caixa de papelão",unit:"unidade",quantity:packQty("packQty2"),unit_price:3.75,total:N.boxes},{name:"Papel-manilha",unit:"kg",quantity:packQty("packQty3"),unit_price:7,total:N.manilha}],packaging_total:N.bubble+N.stretch+N.tape+N.furniture_cardboard+N.boxes+N.manilha,mantas_used:document.getElementById("packUse4").value==="yes",operational_estimates:operationalEstimates,subtotal:transport+labor+materials+mountCost,profit_value:profit,total,spreadsheet_calculations:{N,O,P,Q,N18,N20,N19,O18,P18,Q18,O19:N19/3,O20:debit,S15:O.truck_fuel+O.tolls+O.freight,T15:P.truck_fuel+P.tolls+P.freight,S16:O.car_fuel,T16:P.car_fuel,S17:O.helpers+O.food+O.other+O.manilha,T17:P.helpers+P.food+P.other+P.manilha,S18:O.mantas+O.bubble+O.stretch+O.tape+O.furniture_cardboard+O.boxes+O.profit,T18:P.mantas+P.bubble+P.stretch+P.tape+P.furniture_cardboard+P.boxes+P.profit,X3:transport,X4:labor,X5:mountCost,X6:materials,X13:total,W15:total,W17:debit,W19:credit,Z15:three,Z19:six,Z25:twelve,Z3:prazoTransport,Z4:prazoLabor,Z5:mountCost,Z6:prazoMaterials,Z13:prazoTransport+prazoLabor+mountCost+prazoMaterials,total_prazo:prazoTransport+prazoLabor+mountCost+prazoMaterials}}};
   }
   function calculateOperationalEstimates(applyToFields=false){
     const rowOf=item=>Number(item.source_row)||0;
