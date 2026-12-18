@@ -548,6 +548,7 @@
     const isBoxItem=item=>rowOf(item)===43||rowOf(item)===44||(!rowOf(item)&&/^(caixa de papel[aã]o|caixa grande)$/i.test(String(item.description||"").trim()));
     const rowVolume=item=>number(item.quantity)*number(item.unit_volume_m3);
     const boxes=quoteItemsDraft.filter(isBoxItem).reduce((sum,item)=>sum+number(item.quantity),0);
+    const s5Volume=quoteItemsDraft.filter(item=>rowOf(item)===42||rowOf(item)===43).reduce((sum,item)=>sum+rowVolume(item),0);
     // I1 = SUM(F3:F143)-F43-F44: a linha 144 (frigobar duplicado) fica fora.
     const i1Volume=quoteItemsDraft.filter(item=>{
       const row=rowOf(item);
@@ -584,7 +585,7 @@
     }
     document.getElementById("packingHelpersHint").textContent="Tempo de embalagem: caixas "+utensilDays.toFixed(3)+" dia(s); móveis "+furnitureDays.toFixed(3)+" dia(s). Referência M75: "+helperCostReference.toFixed(2)+" (S25 × 10).";
     document.getElementById("organizerEstimateHint").textContent=boxes+" caixa(s) (linhas 43 e 44); fórmula: M15 × 0,025 = "+organizers+" organizer(s).";
-    return {boxes,i1_volume_m3:i1Volume,s25_volume_m3:s25Volume,move_helpers:moveHelpers,organizers,utensil_packing_days:utensilDays,furniture_packing_days:furnitureDays,helper_cost_reference:helperCostReference,materials};
+    return {boxes,s5_volume_m3:s5Volume,s27_boxes:boxes,i1_volume_m3:i1Volume,s25_volume_m3:s25Volume,move_helpers:moveHelpers,organizers,utensil_packing_days:utensilDays,furniture_packing_days:furnitureDays,helper_cost_reference:helperCostReference,materials};
   }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
@@ -771,7 +772,7 @@
     const paymentRows=(cost.payment_options||[]).filter(p=>internal||/^(À vista|Débito|Crédito à vista|3x|6x|12x)/.test(p.method)).map(p=>"<tr><td>"+escapeHtml(p.method)+"</td><td>"+money(p.total)+"</td><td>"+escapeHtml(p.installment||"")+"</td></tr>").join("");
     const paymentPrint=paymentRows?("<h3>Formas de pagamento</h3><table><thead><tr><th>Modalidade</th><th>Total</th><th>Parcelamento</th></tr></thead><tbody>"+paymentRows+"</tbody></table>"):"";
     const estimates=cost.operational_estimates||{};
-    const estimatePrint=internal?'<h3>Fórmulas operacionais da planilha</h3><p><b>Ajudantes (M5):</b> '+number(estimates.move_helpers).toFixed(3)+' &nbsp; <b>Organizers (M2):</b> '+number(estimates.organizers).toFixed(3)+'</p><p><b>Embalagem de caixas (Q22):</b> '+number(estimates.utensil_packing_days).toFixed(3)+' dia(s) &nbsp; <b>Embalagem de móveis (Q23):</b> '+number(estimates.furniture_packing_days).toFixed(3)+' dia(s)</p><p><b>Caixas (M15):</b> '+number(estimates.boxes)+' &nbsp; <b>I1:</b> '+number(estimates.i1_volume_m3).toFixed(3)+' m³ &nbsp; <b>S25:</b> '+number(estimates.s25_volume_m3).toFixed(3)+' m³ &nbsp; <b>M75:</b> '+money(estimates.helper_cost_reference)+'</p>':'';
+    const estimatePrint=internal?'<h3>Fórmulas operacionais da planilha</h3><p><b>Ajudantes (M5):</b> '+number(estimates.move_helpers).toFixed(3)+' &nbsp; <b>Organizers (M2):</b> '+number(estimates.organizers).toFixed(3)+'</p><p><b>Embalagem de caixas (Q22):</b> '+number(estimates.utensil_packing_days).toFixed(3)+' dia(s) &nbsp; <b>Embalagem de móveis (Q23):</b> '+number(estimates.furniture_packing_days).toFixed(3)+' dia(s)</p><p><b>Caixas (M15):</b> '+number(estimates.boxes)+' &nbsp; <b>I1:</b> '+number(estimates.i1_volume_m3).toFixed(3)+' m³ &nbsp; <b>S5:</b> '+number(estimates.s5_volume_m3).toFixed(3)+' m³ &nbsp; <b>S25:</b> '+number(estimates.s25_volume_m3).toFixed(3)+' m³ &nbsp; <b>M75:</b> '+money(estimates.helper_cost_reference)+'</p>':'';
     const operational=internal?'<h2>Ficha interna da operação</h2><p><b>Mantas:</b> '+(cost.mantas_used?'Sim':'Não')+'</p><p><b>Andar na origem:</b> '+number(access.origin_floor)+'º &nbsp; <b>Elevador na origem:</b> '+(access.origin_elevator?'Sim':'Não')+'</p><p><b>Andar no destino:</b> '+number(access.destination_floor)+'º &nbsp; <b>Elevador no destino:</b> '+(access.destination_elevator?'Sim':'Não')+'</p><p><b>Quantidade de ajudantes:</b> '+number(cost.helpers)+'</p><p><b>Quantidade de organizers:</b> '+number(cost.organizers)+'</p>'+estimatePrint+'<h3>Materiais de embalagem</h3><table><thead><tr><th>Material</th><th>Quantidade</th><th>Preço unitário</th><th>Total</th></tr></thead><tbody>'+packagingRows+'</tbody></table><p><b>Alimentação motorista/equipe:</b> '+money(cost.meals)+'</p><p><b>Pedágios:</b> '+money(cost.tolls)+' &nbsp; <b>Frete:</b> '+money(cost.freight)+' &nbsp; <b>Combustível:</b> '+money(q.fuel_estimate)+'</p><p><b>Custo operacional:</b> '+money(cost.subtotal)+' &nbsp; <b>Lucro:</b> '+money(cost.profit_value??cost.profit)+'</p>':''
 
     const title=internal?'Ficha interna da mudança #':'Orçamento #';
