@@ -366,7 +366,7 @@
     const meals=number(document.getElementById("driverMealCost").value);
     const tolls=number(document.getElementById("tollCost").value);
     const materials=0;
-    const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Mantas"];
+    const packagingNames=["Stretch","Plástico-bolha","Caixas","Papel-manilha","Mantas","Fitas","Papelão"];
     const packaging=packagingNames.map((name,i)=>({name,unit:i===0?document.getElementById("packUnit0").value:"unidade",quantity:number(document.getElementById("packQty"+i).value),unit_price:number(document.getElementById("packPrice"+i).value),total:number(document.getElementById("packQty"+i).value)*number(document.getElementById("packPrice"+i).value)}));
     const packagingTotal=packaging.reduce((sum,item)=>sum+item.total,0);
     const other=number(document.getElementById("otherCost").value);
@@ -390,9 +390,9 @@
     document.getElementById("quoteVolumeTotal").innerHTML="<span>VOLUME TOTAL DA MUDANÇA</span><strong>"+total.toFixed(3).replace(".",",")+" m³</strong>";
     quoteCostCalculation();
   }
-  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","otherCost","profitValue",...Array.from({length:5},(_,i)=>["packQty"+i,"packPrice"+i]).flat()];
+  const costInputs=["quoteDistance","fuelEfficiency","fuelPrice","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","otherCost","profitValue",...Array.from({length:7},(_,i)=>["packQty"+i,"packPrice"+i]).flat()];
   costInputs.forEach(id=>document.getElementById(id).addEventListener("input",quoteCostCalculation));
-  document.getElementById("packUnit0").addEventListener("change",()=>{const kg=document.getElementById("packUnit0").value==="kg";document.getElementById("packQtyLabel0").firstChild.textContent=kg?"Quilos (kg)":"Quantidade";document.getElementById("packPriceLabel0").firstChild.textContent=kg?"Preço por kg (R$)":"Preço por unidade (R$)";document.getElementById("packQty0").step=kg?"0.1":"1";quoteCostCalculation();});
+  document.getElementById("packUnit0").addEventListener("change",()=>{const kg=document.getElementById("packUnit0").value==="kg";document.getElementById("packQtyLabel0").firstChild.textContent=kg?"Quilos (kg)":"Quantidade";document.getElementById("packPriceLabel0").firstChild.textContent=kg?"Preço por kg (R$)":"Preço por unidade (R$)";document.getElementById("packQty0").step="1";quoteCostCalculation();});
   document.getElementById("fuelVehicle").addEventListener("change",()=>{
     const truck=document.getElementById("fuelVehicle").value==="truck";
     document.getElementById("fuelEfficiency").value=truck?"7.5":"8";
@@ -432,7 +432,7 @@
     document.getElementById("tollCost").value="0";
     document.getElementById("otherCost").value="0";
     document.getElementById("profitValue").value="0";
-    for(let i=0;i<5;i++){document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value="0";}
+    for(let i=0;i<7;i++){document.getElementById("packQty"+i).value="0";document.getElementById("packPrice"+i).value="0";}
     quoteItemsDraft=[];
     refreshItemPresets();
     updateRouteLink();
