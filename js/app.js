@@ -391,7 +391,7 @@
     const boxes=quoteItemsDraft.filter(item=>isBoxItem(item.description)).reduce((sum,item)=>sum+number(item.quantity),0);
     const furnitureVolume=quoteItemsDraft.filter(item=>!isBoxItem(item.description)).reduce((sum,item)=>sum+number(item.quantity)*number(item.unit_volume_m3),0);
     const moveHelpers=furnitureVolume>0?Math.ceil(furnitureVolume*0.2):0;
-    const organizers=boxes>0?Math.ceil(boxes*0.025):0;
+    const organizers=boxes>0?Math.ceil(boxes/30):0;
     const utensilHelpers=boxes>0?Math.ceil((boxes/3.33)/9):0;
     const furnitureHelpers=furnitureVolume>0?Math.ceil((furnitureVolume/1.25)/9):0;
     const materials={
@@ -467,9 +467,9 @@
     document.getElementById("destinationFloor").value="0";
     document.getElementById("destinationElevator").value="yes";
     document.getElementById("helperCountQuote").value="0";
-    document.getElementById("helperRateQuote").value="70";
+    document.getElementById("helperRateQuote").value="200";
     document.getElementById("organizerCountQuote").value="0";
-    document.getElementById("organizerRateQuote").value="0";
+    document.getElementById("organizerRateQuote").value="300";
     document.getElementById("packUnit0").value="kg";
     document.getElementById("packQtyLabel0").firstChild.textContent="Quilos (kg)";
     document.getElementById("packPriceLabel0").firstChild.textContent="Preço por kg (R$)";
