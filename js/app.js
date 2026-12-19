@@ -705,7 +705,45 @@
     document.getElementById("quoteFormCard").scrollIntoView({behavior:"smooth"});
   }
   document.getElementById("newQuoteButton").addEventListener("click",openQuoteForm);
-  document.getElementById("cancelQuoteButton").addEventListener("click",()=>document.getElementById("quoteFormCard").hidden=true);
+  function editQuoteForm(q){
+    openQuoteForm();
+    document.getElementById("quoteId").value=q.id;
+    document.getElementById("quoteFormTitle").textContent="Editar orçamento #"+q.quote_number;
+    document.getElementById("saveQuoteButton").textContent="Salvar alterações";
+    document.getElementById("quoteClient").value=q.client_id||"";
+    document.getElementById("quoteType").value=q.move_type||"Residencial";
+    document.getElementById("quoteDate").value=q.planned_date||"";
+    document.getElementById("quoteNotes").value=q.notes||"";
+    const cost=q.cost_breakdown||{},access=cost.access||{},route=cost.route_stops||{};
+    const legacyStop=(address,city)=>{const parts=String(address||"").split(",").map(x=>x.trim());return {street:parts[0]||"",number:parts[1]||"",neighborhood:parts[2]||"",city:city||parts[3]||"",state:""};};
+    routeStops={origins:Array.isArray(route.origins)&&route.origins.length?route.origins.map(x=>({...x})):[legacyStop(q.origin_address,q.origin_city)],destinations:Array.isArray(route.destinations)&&route.destinations.length?route.destinations.map(x=>({...x})):[legacyStop(q.destination_address,q.destination_city)]};
+    renderRouteStops();
+    document.getElementById("quoteDistance").value=number(q.distance_km??cost.truck_km);
+    document.getElementById("carDistanceKm").value=number(cost.car_km);
+    document.getElementById("carFuelType").value=cost.car_fuel_type||"gasoline";
+    document.getElementById("carFuelEfficiency").value=number(cost.car_fuel_efficiency)||8;
+    document.getElementById("carFuelPrice").value=number(cost.car_fuel_price)||4.10;
+    document.getElementById("originFloor").value=number(access.origin_floor);
+    document.getElementById("originElevator").value=access.origin_elevator===false?"no":"yes";
+    document.getElementById("destinationFloor").value=number(access.destination_floor);
+    document.getElementById("destinationElevator").value=access.destination_elevator===false?"no":"yes";
+    document.getElementById("driverMealCost").value=number(cost.food_quantity??(number(cost.meals)/30));
+    document.getElementById("tollCost").value=number(cost.tolls);
+    document.getElementById("freightCost").value=number(cost.freight);
+    document.getElementById("otherCost").value=number(cost.other);
+    document.getElementById("mountCostQuote").value=number(cost.mount_cost);
+    document.getElementById("profitValue").value=number(cost.profit_value??cost.profit);
+    document.getElementById("packQty4").value=number(cost.mantas_quantity);
+    document.getElementById("packQty4").dataset.userEdited="1";
+    const packaging=cost.packaging||[];
+    const setPackaging=(name,qtyId,priceId)=>{const p=packaging.find(x=>String(x.name||"").toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));if(p){document.getElementById(qtyId).value=number(p.quantity);if(priceId)document.getElementById(priceId).value=number(p.unit_price);}};
+    setPackaging("Stretch","packQty0","packPrice0");setPackaging("Plástico-bolha","packQty1","packPrice1");setPackaging("Caixa de papelão","packQty2","packPrice2");setPackaging("Papel-manilha","packQty3","packPrice3");setPackaging("Fita adesiva","packQty5","packPrice5");setPackaging("Papelão para móveis","extraPackQty6","extraPackPrice6");
+    quoteItemsDraft=(q.quote_items||[]).map(it=>{const match=catalogItemsFor(it.category||"").find(x=>x[0]===it.description);return {category:it.category||"Diversos",description:it.description,quantity:number(it.quantity),unit_volume_m3:number(it.unit_volume_m3),source_row:match?.[2]||null};});
+    calculateOperationalEstimates(true);renderQuoteItems();updateRouteLink();
+    document.getElementById("quoteFormCard").hidden=false;document.getElementById("quoteFormCard").scrollIntoView({behavior:"smooth"});
+    message(document.getElementById("quoteFormMessage"),"Edite os campos necessários e salve as alterações.");
+  }
+  document.getElementById("cancelQuoteButton").addEventListener("click",()=>{document.getElementById("quoteFormCard").hidden=true;document.getElementById("quoteId").value="";document.getElementById("quoteFormTitle").textContent="Novo orçamento";document.getElementById("saveQuoteButton").textContent="Salvar orçamento";});
   document.getElementById("addQuoteItem").addEventListener("click",()=>{
     const category=document.getElementById("itemCategory").value;
     const selected=document.getElementById("itemPreset").value;
@@ -732,7 +770,7 @@
     const term=(document.getElementById("quoteSearch").value||"").trim().toLocaleLowerCase("pt-BR");
     const filtered=quotesCache.filter(q=>String(q.quote_number).includes(term)||(q.clients?.name||"").toLocaleLowerCase("pt-BR").includes(term));
     document.getElementById("quoteCount").textContent=quotesCache.length+" orçamento(s)";
-    document.getElementById("quotesTableBody").innerHTML=filtered.length?filtered.map(q=>'<tr><td><strong>#'+q.quote_number+'</strong></td><td>'+escapeHtml(q.clients?.name||"—")+'</td><td>'+dateBR(q.planned_date)+'</td><td>'+number(q.estimated_volume_m3).toFixed(2)+' m³</td><td>'+money(q.total_amount)+'</td><td><select class="quote-status" data-status-id="'+q.id+'" aria-label="Status do orçamento">'+["draft","sent","approved","rejected","expired","cancelled"].map(s=>'<option value="'+s+'" '+(q.status===s?"selected":"")+'>'+quoteStatusLabel(s)+'</option>').join("")+'</select></td><td class="row-actions"><button class="table-action" data-print-quote="'+q.id+'">PDF cliente</button><button class="table-action" data-print-internal="'+q.id+'">PDF interno</button><button class="table-action" data-schedule-quote="'+q.id+'">Agendar</button><button class="table-action danger" data-delete-quote="'+q.id+'">Excluir</button></td></tr>').join(""):'<tr><td colspan="7" class="empty-cell">Nenhum orçamento cadastrado.</td></tr>';
+    document.getElementById("quotesTableBody").innerHTML=filtered.length?filtered.map(q=>'<tr><td><strong>#'+q.quote_number+'</strong></td><td>'+escapeHtml(q.clients?.name||"—")+'</td><td>'+dateBR(q.planned_date)+'</td><td>'+number(q.estimated_volume_m3).toFixed(2)+' m³</td><td>'+money(q.total_amount)+'</td><td><select class="quote-status" data-status-id="'+q.id+'" aria-label="Status do orçamento">'+["draft","sent","approved","rejected","expired","cancelled"].map(s=>'<option value="'+s+'" '+(q.status===s?"selected":"")+'>'+quoteStatusLabel(s)+'</option>').join("")+'</select></td><td class="row-actions"><button class="table-action" data-edit-quote="'+q.id+'">Editar</button><button class="table-action" data-print-quote="'+q.id+'">PDF cliente</button><button class="table-action" data-print-internal="'+q.id+'">PDF interno</button><button class="table-action" data-schedule-quote="'+q.id+'">Agendar</button><button class="table-action danger" data-delete-quote="'+q.id+'">Excluir</button></td></tr>').join(""):'<tr><td colspan="7" class="empty-cell">Nenhum orçamento cadastrado.</td></tr>';
     refreshQuoteClientOptions();
     renderLoadPlanning();
   }
@@ -743,18 +781,35 @@
     const clientId=document.getElementById("quoteClient").value;
     if(!clientId){button.disabled=false;return message(document.getElementById("quoteFormMessage"),"Selecione um cliente.","error");}
     const volume=quoteItemsDraft.reduce((s,it)=>s+number(it.quantity)*number(it.unit_volume_m3),0);
-    const payload={client_id:clientId,status:"draft",move_type:document.getElementById("quoteType").value,origin_address:fullAddress("origin")||null,origin_city:[collectRouteStops().origins[0]?.city,collectRouteStops().origins[0]?.state].filter(Boolean).join(" - ")||null,destination_address:fullAddress("destination")||null,destination_city:[collectRouteStops().destinations[0]?.city,collectRouteStops().destinations[0]?.state].filter(Boolean).join(" - ")||null,planned_date:document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,distance_km:quoteCostCalculation().distance_km,fuel_estimate:quoteCostCalculation().fuel_estimate,cost_breakdown:{...quoteCostCalculation().cost_breakdown,route_stops:collectRouteStops()},notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
+    const editingId=document.getElementById("quoteId").value;
+    const originalQuote=editingId?quotesCache.find(q=>q.id===editingId):null;
+    const payload={client_id:clientId,status:originalQuote?.status||"draft",move_type:document.getElementById("quoteType").value,origin_address:fullAddress("origin")||null,origin_city:[collectRouteStops().origins[0]?.city,collectRouteStops().origins[0]?.state].filter(Boolean).join(" - ")||null,destination_address:fullAddress("destination")||null,destination_city:[collectRouteStops().destinations[0]?.city,collectRouteStops().destinations[0]?.state].filter(Boolean).join(" - ")||null,planned_date:document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,distance_km:quoteCostCalculation().distance_km,fuel_estimate:quoteCostCalculation().fuel_estimate,cost_breakdown:{...quoteCostCalculation().cost_breakdown,route_stops:collectRouteStops()},notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
     try{
-      const {data,error}=await client.from("quotes").insert(payload).select("id").single();
-      if(error)throw error;
+      let quoteId=editingId;
+      if(editingId){
+        const {error}=await client.from("quotes").update(payload).eq("id",editingId);
+        if(error)throw error;
+      }else{
+        const {data,error}=await client.from("quotes").insert(payload).select("id").single();
+        if(error)throw error;
+        quoteId=data.id;
+      }
+      const oldItems=originalQuote?.quote_items||[];
       if(quoteItemsDraft.length){
-        const rows=quoteItemsDraft.map(it=>({quote_id:data.id,description:it.description,category:it.category,quantity:it.quantity,unit_volume_m3:it.unit_volume_m3}));
+        const rows=quoteItemsDraft.map(it=>({quote_id:quoteId,description:it.description,category:it.category,quantity:it.quantity,unit_volume_m3:it.unit_volume_m3}));
         const result=await client.from("quote_items").insert(rows);
         if(result.error)throw result.error;
       }
-      await logActivity("Orçamento criado",{valor:payload.total_amount,volume_m3:volume},{client_id:clientId,quote_id:data.id});
+      if(oldItems.length){
+        const removed=await client.from("quote_items").delete().in("id",oldItems.map(it=>it.id));
+        if(removed.error)throw removed.error;
+      }
+      await logActivity(editingId?"Orçamento atualizado":"Orçamento criado",{numero:originalQuote?.quote_number,valor:payload.total_amount,volume_m3:volume},{client_id:clientId,quote_id:quoteId});
       document.getElementById("quoteFormCard").hidden=true;
-      message(document.getElementById("quotesMessage"),"Orçamento salvo com sucesso.","success");
+      message(document.getElementById("quotesMessage"),editingId?"Orçamento atualizado com sucesso.":"Orçamento salvo com sucesso.","success");
+      document.getElementById("quoteId").value="";
+      document.getElementById("quoteFormTitle").textContent="Novo orçamento";
+      document.getElementById("saveQuoteButton").textContent="Salvar orçamento";
       await loadQuotes();
     }catch(err){message(document.getElementById("quoteFormMessage"),"Falha ao salvar. "+(err.message||"Verifique os dados e permissões."),"error");}
     finally{button.disabled=false;}
@@ -793,6 +848,8 @@
     w.document.close();
   }
   document.getElementById("quotesTableBody").addEventListener("click",event=>{
+    const editId=event.target.dataset.editQuote;
+    if(editId){const q=quotesCache.find(x=>x.id===editId);if(q)editQuoteForm(q);return;}
     const printId=event.target.dataset.printQuote;
     const internalId=event.target.dataset.printInternal;
     const scheduleId=event.target.dataset.scheduleQuote;
