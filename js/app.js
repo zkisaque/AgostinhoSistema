@@ -603,14 +603,26 @@
   function renderOperationDays(){
     const host=document.getElementById("operationDaysList");
     if(!host)return;
-    host.innerHTML=operationDays.map((day,index)=>'<article class="operation-day-card"><div class="operation-day-heading"><strong>Dia '+(index+1)+'</strong><button type="button" class="table-action danger" data-remove-operation-day="'+index+'" '+(operationDays.length===1?'disabled':'')+'>Excluir dia</button></div><div class="operation-day-fields"><label>Data<input type="date" required data-operation-day="'+index+'" data-operation-field="date" value="'+escapeHtml(day.date||'')+'"></label><label>Atividade<select data-operation-day="'+index+'" data-operation-field="activity">'+operationActivityOptions.map(option=>'<option value="'+escapeHtml(option)+'" '+(day.activity===option?'selected':'')+'>'+escapeHtml(option)+'</option>').join('')+'</select></label><label>Horário (opcional)<input type="time" data-operation-day="'+index+'" data-operation-field="time" value="'+escapeHtml(day.time||'')+'"></label><label>Detalhe da atividade (opcional)<input type="text" maxlength="160" data-operation-day="'+index+'" data-operation-field="activity_detail" value="'+escapeHtml(day.activity_detail||'')+'" placeholder="Ex.: embalar cozinha e sala"></label><label class="operation-day-notes">Observações<textarea rows="2" maxlength="1000" data-operation-day="'+index+'" data-operation-field="notes" placeholder="Informações para a equipe">'+escapeHtml(day.notes||'')+'</textarea></label></div></article>').join('');
+    host.innerHTML=operationDays.map((day,index)=>{
+      const linked=(day.trip_numbers||[]).map(Number);
+      const tripChecks=tripNumbers.map(n=>'<label class="operation-trip-option"><input type="checkbox" data-operation-day="'+index+'" data-operation-trip="'+n+'" '+(linked.includes(n)?'checked':'')+'> Viagem '+n+'</label>').join('');
+      return '<article class="operation-day-card"><div class="operation-day-heading"><strong>Dia '+(index+1)+'</strong><button type="button" class="table-action danger" data-remove-operation-day="'+index+'" '+(operationDays.length===1?'disabled':'')+'>Excluir dia</button></div><div class="operation-day-fields"><label>Data<input type="date" required data-operation-day="'+index+'" data-operation-field="date" value="'+escapeHtml(day.date||'')+'"></label><label>Atividade<select data-operation-day="'+index+'" data-operation-field="activity">'+operationActivityOptions.map(option=>'<option value="'+escapeHtml(option)+'" '+(day.activity===option?'selected':'')+'>'+escapeHtml(option)+'</option>').join('')+'</select></label><label>Horário (opcional)<input type="time" data-operation-day="'+index+'" data-operation-field="time" value="'+escapeHtml(day.time||'')+'"></label><label>Detalhe da atividade (opcional)<input type="text" maxlength="160" data-operation-day="'+index+'" data-operation-field="activity_detail" value="'+escapeHtml(day.activity_detail||'')+'" placeholder="Ex.: embalar cozinha e sala"></label><div class="operation-day-notes"><b>Viagens relacionadas a este dia</b><div class="operation-trip-options">'+(tripChecks||'<small>Adicione uma viagem na seção de cubagem.</small>')+'</div></div><label class="operation-day-notes">Observações<textarea rows="2" maxlength="1000" data-operation-day="'+index+'" data-operation-field="notes" placeholder="Informações para a equipe">'+escapeHtml(day.notes||'')+'</textarea></label></div></article>';
+    }).join('');
   }
   document.getElementById("operationDaysList").addEventListener("input",event=>{
     const field=event.target.dataset.operationField,index=Number(event.target.dataset.operationDay);
     if(field&&operationDays[index])operationDays[index][field]=event.target.value;
   });
   document.getElementById("operationDaysList").addEventListener("change",event=>{
-    const field=event.target.dataset.operationField,index=Number(event.target.dataset.operationDay);
+    const index=Number(event.target.dataset.operationDay);
+    if(event.target.dataset.operationTrip&&operationDays[index]){
+      const trip=Number(event.target.dataset.operationTrip);
+      const linked=new Set((operationDays[index].trip_numbers||[]).map(Number));
+      if(event.target.checked)linked.add(trip);else linked.delete(trip);
+      operationDays[index].trip_numbers=[...linked].sort((a,b)=>a-b);
+      return;
+    }
+    const field=event.target.dataset.operationField;
     if(field&&operationDays[index])operationDays[index][field]=event.target.value;
   });
   document.getElementById("operationDaysList").addEventListener("click",event=>{
@@ -620,7 +632,7 @@
     renderOperationDays();
   });
   document.getElementById("addOperationDayButton").addEventListener("click",()=>{
-    operationDays.push({activity:"Viagem/transporte",activity_detail:"",date:"",time:"",notes:""});
+    operationDays.push({activity:"Viagem/transporte",activity_detail:"",date:"",time:"",notes:"",trip_numbers:[]});
     renderOperationDays();
   });
   function renderTripTabs() {
@@ -789,7 +801,7 @@
     document.getElementById("quoteDate").value=q.planned_date||"";
     document.getElementById("quoteNotes").value=q.notes||"";
     const cost=q.cost_breakdown||{},access=cost.access||{},route=cost.route_stops||{};
-    operationDays=Array.isArray(cost.operation_days)&&cost.operation_days.length?cost.operation_days.map(day=>({activity:day.activity||"Viagem/transporte",activity_detail:day.activity_detail||"",date:day.date||"",time:day.time||"",notes:day.notes||""})):[{activity:"Viagem/transporte",activity_detail:"",date:q.planned_date||"",time:"",notes:""}];
+    operationDays=Array.isArray(cost.operation_days)&&cost.operation_days.length?cost.operation_days.map(day=>({activity:day.activity||"Viagem/transporte",activity_detail:day.activity_detail||"",date:day.date||"",time:day.time||"",notes:day.notes||"",trip_numbers:Array.isArray(day.trip_numbers)?day.trip_numbers.map(Number):[]})):[{activity:"Viagem/transporte",activity_detail:"",date:q.planned_date||"",time:"",notes:"",trip_numbers:[]}];
     renderOperationDays();
     const legacyStop=(address,city)=>{const parts=String(address||"").split(",").map(x=>x.trim());const cityParts=String(city||"").split(" - ");return {street:parts[0]||"",number:parts[1]||"",complement:parts[2]||"",neighborhood:parts[3]||"",city:cityParts[0]||parts[4]||"",state:cityParts[1]||parts[5]||""};};
     routeStops={origins:Array.isArray(route.origins)&&route.origins.length?route.origins.map(x=>({...x})):[legacyStop(q.origin_address,q.origin_city)],destinations:Array.isArray(route.destinations)&&route.destinations.length?route.destinations.map(x=>({...x})):[legacyStop(q.destination_address,q.destination_city)]};
@@ -867,7 +879,7 @@
     const volume=quoteItemsDraft.reduce((s,it)=>s+number(it.quantity)*number(it.unit_volume_m3),0);
     const editingId=document.getElementById("quoteId").value;
     const originalQuote=editingId?quotesCache.find(q=>q.id===editingId):null;
-    const payload={client_id:clientId,status:originalQuote?.status||"draft",move_type:document.getElementById("quoteType").value,origin_address:fullAddress("origin")||null,origin_city:[collectRouteStops().origins[0]?.city,collectRouteStops().origins[0]?.state].filter(Boolean).join(" - ")||null,destination_address:fullAddress("destination")||null,destination_city:[collectRouteStops().destinations[0]?.city,collectRouteStops().destinations[0]?.state].filter(Boolean).join(" - ")||null,planned_date:operationDays.find(day=>day.date)?.date||document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,distance_km:quoteCostCalculation().distance_km,fuel_estimate:quoteCostCalculation().fuel_estimate,cost_breakdown:{...quoteCostCalculation().cost_breakdown,route_stops:collectRouteStops(),operation_days:operationDays.map((day,index)=>({...day,day_number:index+1}))},notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
+    const payload={client_id:clientId,status:originalQuote?.status||"draft",move_type:document.getElementById("quoteType").value,origin_address:fullAddress("origin")||null,origin_city:[collectRouteStops().origins[0]?.city,collectRouteStops().origins[0]?.state].filter(Boolean).join(" - ")||null,destination_address:fullAddress("destination")||null,destination_city:[collectRouteStops().destinations[0]?.city,collectRouteStops().destinations[0]?.state].filter(Boolean).join(" - ")||null,planned_date:operationDays.find(day=>day.date)?.date||document.getElementById("quoteDate").value||null,total_amount:number(document.getElementById("quoteAmount").value),estimated_volume_m3:volume,distance_km:quoteCostCalculation().distance_km,fuel_estimate:quoteCostCalculation().fuel_estimate,cost_breakdown:{...quoteCostCalculation().cost_breakdown,route_stops:collectRouteStops(),operation_days:operationDays.map((day,index)=>({...day,trip_numbers:(day.trip_numbers||[]).map(Number),day_number:index+1}))},notes:document.getElementById("quoteNotes").value.trim()||null,created_by:currentUser.id};
     try{
       let quoteId=editingId;
       if(editingId){
