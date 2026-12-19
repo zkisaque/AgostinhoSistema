@@ -715,7 +715,7 @@
     document.getElementById("quoteDate").value=q.planned_date||"";
     document.getElementById("quoteNotes").value=q.notes||"";
     const cost=q.cost_breakdown||{},access=cost.access||{},route=cost.route_stops||{};
-    const legacyStop=(address,city)=>{const parts=String(address||"").split(",").map(x=>x.trim());return {street:parts[0]||"",number:parts[1]||"",neighborhood:parts[2]||"",city:city||parts[3]||"",state:""};};
+    const legacyStop=(address,city)=>{const parts=String(address||"").split(",").map(x=>x.trim());const cityParts=String(city||"").split(" - ");return {street:parts[0]||"",number:parts[1]||"",complement:parts[2]||"",neighborhood:parts[3]||"",city:cityParts[0]||parts[4]||"",state:cityParts[1]||parts[5]||""};};
     routeStops={origins:Array.isArray(route.origins)&&route.origins.length?route.origins.map(x=>({...x})):[legacyStop(q.origin_address,q.origin_city)],destinations:Array.isArray(route.destinations)&&route.destinations.length?route.destinations.map(x=>({...x})):[legacyStop(q.destination_address,q.destination_city)]};
     renderRouteStops();
     document.getElementById("quoteDistance").value=number(q.distance_km??cost.truck_km);
@@ -804,7 +804,7 @@
         const removed=await client.from("quote_items").delete().in("id",oldItems.map(it=>it.id));
         if(removed.error)throw removed.error;
       }
-      await logActivity(editingId?"Orçamento atualizado":"Orçamento criado",{numero:originalQuote?.quote_number,valor:payload.total_amount,volume_m3:volume},{client_id:clientId,quote_id:quoteId});
+      await logActivity(editingId?"Orçamento atualizado":"Orçamento criado",{numero:originalQuote?.quote_number,valor:payload.total_amount,volume_m3:volume},{quote_id:quoteId});
       document.getElementById("quoteFormCard").hidden=true;
       message(document.getElementById("quotesMessage"),editingId?"Orçamento atualizado com sucesso.":"Orçamento salvo com sucesso.","success");
       document.getElementById("quoteId").value="";
