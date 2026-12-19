@@ -1028,8 +1028,7 @@ th{background:#eaf2f6;color:#48697d;font-weight:700}tbody tr:last-child td{borde
 @page{size:A4;margin:0}
 @media print{body{font-size:8.5px;line-height:1.18}.internal-page,.client-page{height:297mm;min-height:297mm;max-height:297mm;padding:8mm 10mm 13mm;overflow:hidden;break-after:page;page-break-after:always}.internal-page:last-child,.client-page:last-child{break-after:auto;page-break-after:auto}.document-header{padding-bottom:6px;margin-bottom:6px}.logo{width:145px}.doc-title h1,.items-heading h1{font-size:13px}h3{font-size:9px;margin:6px 0 3px;padding-bottom:2px}section{margin:5px 0}table{margin:3px 0 5px}td,th{padding:3px 4px;font-size:8px}.grand-total{padding:6px 9px;margin:5px 0}.grand-total strong{font-size:15px}.route-list li,.schedule li{margin:1px 0}.items-heading{padding-bottom:5px;margin-bottom:6px}.items-summary{padding:5px 7px;margin:5px 0 6px}.items-table td{padding:2.5px 4px;font-size:7.5px}.document-footer{bottom:5mm}}
 @media screen{body{padding:18px;background:#eef2f6}.internal-page,.client-page{max-width:210mm;margin:0 auto 18px;box-shadow:0 3px 18px #17294312}.internal-page{min-height:297mm}.items-page{break-before:page}}`+'</style></head><body>'+pages+'</body></html>';
-    try {
-      // Registra o evento antes de escrever o documento para não perder o carregamento.
+    // Registra o evento antes de escrever o documento para não perder o carregamento.
       let printPrepared=false;
       const prepareAndPrint=()=>{
         if(printPrepared||w.closed)return;
@@ -1056,11 +1055,6 @@ th{background:#eaf2f6;color:#48697d;font-weight:700}tbody tr:last-child td{borde
       w.document.open();
       w.document.write(html);
       w.document.close();
-    } catch(error) {
-      console.error("Falha ao gerar documento:",error);
-      try { w.close(); } catch(_) {}
-      message(document.getElementById("quotesMessage"),"Não foi possível montar o documento para impressão. Atualize a página e tente novamente.","error");
-    }
     } catch(error) {
       console.error("Erro ao montar PDF do orçamento:",error);
       const detail=String(error?.message||error||"Erro desconhecido");
