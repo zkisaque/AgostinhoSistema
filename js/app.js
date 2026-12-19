@@ -913,6 +913,11 @@
     const access=cost.access||{};
     const w=window.open("","_blank","width=1000,height=800");
     if(!w){message(document.getElementById("quotesMessage"),"Permita a abertura de janelas para gerar o PDF.", "error");return;}
+    // Deixa a janela imediatamente utilizável; se a montagem falhar, o usuário verá o erro.
+    w.document.open();
+    w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Preparando documento</title><style>body{font:16px Arial;padding:32px;color:#334155}p{color:#64748b}</style></head><body><h2>Preparando documento…</h2><p>O orçamento está sendo montado.</p></body></html>');
+    w.document.close();
+    try {
 
     const logoSvg="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 900 173\"><path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M 28,126 L 32,130 L 45,130 L 51,125 L 52,120 L 49,117 L 35,117 L 30,120 Z M 45,75 L 49,78 L 69,78 L 75,74 L 76,67 L 74,65 L 51,65 L 46,69 Z M 7,72 L 8,76 L 11,78 L 24,78 L 30,73 L 31,69 L 28,65 L 13,65 L 9,68 Z M 874,43 L 861,39 L 833,39 L 820,42 L 812,46 L 800,56 L 791,70 L 787,85 L 788,105 L 793,116 L 799,123 L 806,127 L 822,131 L 846,130 L 857,127 L 867,122 L 879,111 L 888,94 L 891,73 L 889,62 L 885,54 Z M 862,71 L 862,86 L 858,94 L 851,101 L 844,104 L 828,105 L 821,103 L 816,98 L 816,81 L 820,74 L 830,66 L 837,64 L 851,64 L 858,67 Z M 615,39 L 592,130 L 620,131 L 622,129 L 637,65 L 642,63 L 658,63 L 664,65 L 665,74 L 651,126 L 651,131 L 678,131 L 682,121 L 695,69 L 695,58 L 691,49 L 684,42 L 675,39 Z M 400,44 L 384,39 L 357,39 L 344,42 L 330,50 L 318,64 L 311,83 L 311,102 L 317,117 L 323,123 L 332,128 L 348,131 L 374,129 L 381,127 L 396,118 L 408,103 L 414,85 L 413,63 L 407,51 Z M 381,66 L 386,72 L 386,84 L 382,94 L 376,100 L 371,103 L 362,105 L 351,105 L 341,100 L 338,91 L 339,84 L 344,74 L 350,68 L 361,64 L 374,64 Z M 317,39 L 264,39 L 253,41 L 236,49 L 223,63 L 217,75 L 214,87 L 214,101 L 218,114 L 225,123 L 236,129 L 263,130 L 268,132 L 266,136 L 259,140 L 243,140 L 238,164 L 264,164 L 280,156 L 289,147 L 294,138 L 310,72 L 282,72 L 275,102 L 273,105 L 252,105 L 245,102 L 241,96 L 241,88 L 244,79 L 252,69 L 263,64 L 312,63 L 318,41 Z M 606,39 L 600,38 L 577,40 L 555,128 L 556,131 L 583,131 L 585,129 Z M 514,48 L 489,32 L 487,33 L 485,39 L 449,40 L 441,42 L 434,46 L 427,54 L 422,67 L 422,75 L 426,85 L 432,91 L 441,95 L 468,96 L 471,99 L 471,102 L 467,106 L 417,106 L 414,108 L 409,130 L 471,131 L 482,128 L 489,124 L 495,117 L 500,102 L 500,92 L 496,80 L 484,73 L 455,72 L 452,69 L 452,66 L 457,62 L 480,62 L 482,66 L 484,66 L 514,50 Z M 716,9 L 706,46 L 687,131 L 716,130 L 731,65 L 733,63 L 754,63 L 759,68 L 744,130 L 772,131 L 774,129 L 789,66 L 788,55 L 784,48 L 776,41 L 770,39 L 740,39 L 738,37 L 744,9 Z M 585,9 L 580,29 L 609,29 L 614,9 Z M 528,9 L 505,101 L 505,111 L 510,122 L 519,129 L 525,131 L 548,131 L 550,127 L 554,106 L 538,106 L 534,102 L 541,70 L 544,65 L 564,65 L 571,40 L 550,38 L 550,33 L 556,9 Z M 19,18 L 23,22 L 43,22 L 50,17 L 51,13 L 48,9 L 25,9 L 21,12 Z M 229,9 L 73,9 L 67,15 L 67,19 L 69,21 L 107,22 L 110,25 L 109,32 L 102,37 L 17,37 L 12,42 L 12,47 L 16,50 L 108,50 L 109,56 L 107,63 L 105,65 L 93,65 L 87,70 L 88,77 L 101,78 L 103,80 L 101,87 L 99,89 L 32,89 L 28,93 L 27,99 L 31,102 L 94,102 L 97,106 L 95,113 L 92,116 L 67,117 L 64,119 L 62,127 L 65,130 L 118,131 L 125,102 L 128,97 L 178,97 L 179,101 L 172,130 L 198,131 L 200,130 Z M 141,38 L 143,36 L 193,36 L 194,40 L 187,68 L 185,70 L 135,70 L 134,65 Z\"/></svg>";
     const logoSvgBlue=logoSvg.replace(/#fff/g,"#0879bd");
@@ -1055,6 +1060,16 @@ th{background:#eaf2f6;color:#48697d;font-weight:700}tbody tr:last-child td{borde
       console.error("Falha ao gerar documento:",error);
       try { w.close(); } catch(_) {}
       message(document.getElementById("quotesMessage"),"Não foi possível montar o documento para impressão. Atualize a página e tente novamente.","error");
+    }
+    } catch(error) {
+      console.error("Erro ao montar PDF do orçamento:",error);
+      const detail=String(error?.message||error||"Erro desconhecido");
+      try {
+        w.document.open();
+        w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Erro ao gerar documento</title><style>body{font:15px Arial;padding:32px;color:#334155}h1{color:#b42318}pre{white-space:pre-wrap;background:#f5f5f5;padding:14px;border-radius:8px}</style></head><body><h1>Não foi possível gerar o orçamento</h1><p>O sistema encontrou um erro ao montar os dados do documento:</p><pre>'+escapeHtml(detail)+'</pre><p>Feche esta aba, atualize o sistema e tente novamente. Se persistir, envie esta mensagem ao suporte.</p></body></html>');
+        w.document.close();
+      } catch(_) {}
+      message(document.getElementById("quotesMessage"),"Falha ao montar o PDF: "+detail,"error");
     }
   }
   document.getElementById("quotesTableBody").addEventListener("click",event=>{
