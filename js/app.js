@@ -281,6 +281,8 @@
 
   // Módulo de orçamentos, cubagem e operações
   let quoteItemsDraft = [];
+  let tripNumbers = [1];
+  let activeTripNumber = 1;
   let quotesCache = [];
   let movesCache = [];
   const money = value => new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(value)||0);
@@ -593,15 +595,49 @@
     document.getElementById("organizerEstimateHint").textContent=boxes+" caixa(s) (linhas 43 e 44); fórmula: M15 × 0,025 = "+organizers+" organizer(s).";
     return {boxes,s5_volume_m3:s5Volume,s27_boxes:boxes,i1_volume_m3:i1Volume,s25_volume_m3:s25Volume,move_helpers:moveHelpers,organizers,utensil_packing_days:utensilDays,furniture_packing_days:furnitureDays,helper_cost_reference:helperCostReference,materials};
   }
+  function renderTripTabs() {
+    const tabs=document.getElementById("tripTabs");
+    if(!tabs)return;
+    tabs.innerHTML=tripNumbers.map(n=>{
+      const items=quoteItemsDraft.filter(it=>number(it.trip_number)===n);
+      const volume=items.reduce((sum,it)=>sum+number(it.quantity)*number(it.unit_volume_m3),0);
+      return '<button type="button" class="trip-tab'+(n===activeTripNumber?' active':'')+'" role="tab" aria-selected="'+(n===activeTripNumber?'true':'false')+'" data-trip-number="'+n+'"><strong>Viagem '+n+'</strong><small>'+items.length+' tipo(s) de item · '+volume.toFixed(2).replace(".",",")+' m³</small></button>';
+    }).join("");
+    document.getElementById("removeTripButton").disabled=tripNumbers.length<=1;
+  }
   function renderQuoteItems() {
     const body=document.getElementById("quoteItemsBody");
-    if(!quoteItemsDraft.length) body.innerHTML='<tr><td colspan="5" class="empty-cell">Adicione os itens da mudança.</td></tr>';
-    else body.innerHTML=quoteItemsDraft.map((it,i)=>'<tr><td><small>'+escapeHtml(it.category||"Diversos")+'</small><br>'+escapeHtml(it.description)+'</td><td>'+it.quantity+'</td><td>'+number(it.unit_volume_m3).toFixed(3)+'</td><td>'+(number(it.quantity)*number(it.unit_volume_m3)).toFixed(3)+'</td><td><button class="table-action danger" type="button" data-remove-item="'+i+'">Remover</button></td></tr>').join("");
+    const currentItems=quoteItemsDraft.map((it,index)=>({...it,_draftIndex:index})).filter(it=>number(it.trip_number)===activeTripNumber);
+    if(!currentItems.length) body.innerHTML='<tr><td colspan="5" class="empty-cell">Adicione os itens desta viagem.</td></tr>';
+    else body.innerHTML=currentItems.map(it=>'<tr><td><small>'+escapeHtml(it.category||"Diversos")+'</small><br>'+escapeHtml(it.description)+'</td><td>'+it.quantity+'</td><td>'+number(it.unit_volume_m3).toFixed(3)+'</td><td>'+(number(it.quantity)*number(it.unit_volume_m3)).toFixed(3)+'</td><td><button class="table-action danger" type="button" data-remove-item="'+it._draftIndex+'">Remover</button></td></tr>').join("");
     const total=quoteItemsDraft.reduce((sum,it)=>sum+number(it.quantity)*number(it.unit_volume_m3),0);
-    document.getElementById("quoteVolumeTotal").innerHTML="<span>VOLUME TOTAL DA MUDANÇA</span><strong>"+total.toFixed(3).replace(".",",")+" m³</strong>";
+    const count=quoteItemsDraft.reduce((sum,it)=>sum+number(it.quantity),0);
+    document.getElementById("quoteVolumeTotal").innerHTML="<span>VOLUME TOTAL DA MUDANÇA · "+count.toLocaleString("pt-BR")+" item(ns) em "+tripNumbers.length+" viagem(ns)</span><strong>"+total.toFixed(3).replace(".",",")+" m³</strong>";
+    renderTripTabs();
     calculateOperationalEstimates(true);
     quoteCostCalculation();
   }
+  document.getElementById("tripTabs").addEventListener("click",event=>{
+    const tab=event.target.closest("[data-trip-number]");
+    if(!tab)return;
+    activeTripNumber=number(tab.dataset.tripNumber);
+    renderQuoteItems();
+  });
+  document.getElementById("addTripButton").addEventListener("click",()=>{
+    const next=Math.max(0,...tripNumbers)+1;
+    tripNumbers.push(next);
+    activeTripNumber=next;
+    renderQuoteItems();
+  });
+  document.getElementById("removeTripButton").addEventListener("click",()=>{
+    if(tripNumbers.length<=1)return;
+    if(!window.confirm("Excluir a Viagem "+activeTripNumber+" e todos os itens cadastrados nela?"))return;
+    quoteItemsDraft=quoteItemsDraft.filter(it=>number(it.trip_number)!==activeTripNumber);
+    tripNumbers=tripNumbers.filter(n=>n!==activeTripNumber).map(n=>n>activeTripNumber?n-1:n);
+    quoteItemsDraft.forEach(it=>{if(number(it.trip_number)>activeTripNumber)it.trip_number=number(it.trip_number)-1;});
+    activeTripNumber=Math.min(activeTripNumber,Math.max(...tripNumbers));
+    renderQuoteItems();
+  });
   const costInputs=["quoteDistance","carDistanceKm","carFuelEfficiency","carFuelPrice","mountCostQuote","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","freightCost","otherCost","profitValue",... [0,1,2,3,5].flatMap(i=>["packQty"+i,"packPrice"+i]),...["extraPackQty0","extraPackPrice0","extraPackQty1","extraPackPrice1","extraPackQty2","extraPackPrice2","extraPackQty3","extraPackPrice3","extraPackQty4","extraPackPrice4","extraPackQty5","extraPackPrice5","extraPackQty6","extraPackPrice6","extraPackQty7","extraPackPrice7","extraPackQty8","extraPackPrice8","extraPackQty9","extraPackPrice9","extraPackQty10","extraPackPrice10","extraPackQty11","extraPackPrice11","extraPackQty12","extraPackPrice12","extraPackQty13","extraPackPrice13","extraPackQty14","extraPackPrice14","extraPackQty15","extraPackPrice15","extraPackQty16","extraPackPrice16","extraPackQty17","extraPackPrice17","extraPackQty18","extraPackPrice18","extraPackQty19","extraPackPrice19"],...["rateCash","rateDebit","rateCredit","rateCardGeneral","rate3x","rate6xFree","rate6xExtra","rate12xExtra"]];
   costInputs.forEach(id=>document.getElementById(id).addEventListener("input",quoteCostCalculation));
   document.getElementById("packQty4").addEventListener("input",()=>{document.getElementById("packQty4").dataset.userEdited="1";quoteCostCalculation();});
