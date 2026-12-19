@@ -672,12 +672,13 @@
   });
   document.getElementById("removeTripButton").addEventListener("click",()=>{
     if(tripNumbers.length<=1)return;
-    if(!window.confirm("Excluir a Viagem "+activeTripNumber+" e todos os itens cadastrados nela?"))return;
-    quoteItemsDraft=quoteItemsDraft.filter(it=>number(it.trip_number)!==activeTripNumber);
-    tripNumbers=tripNumbers.filter(n=>n!==activeTripNumber).map(n=>n>activeTripNumber?n-1:n);
-    quoteItemsDraft.forEach(it=>{if(number(it.trip_number)>activeTripNumber)it.trip_number=number(it.trip_number)-1;});
-    activeTripNumber=Math.min(activeTripNumber,Math.max(...tripNumbers));
-    operationDays.forEach(day=>{day.trip_numbers=(day.trip_numbers||[]).filter(n=>Number(n)!==activeTripNumber).map(n=>Number(n)>activeTripNumber?Number(n)-1:Number(n));});
+    const removedTrip=activeTripNumber;
+    if(!window.confirm("Excluir a Viagem "+removedTrip+" e todos os itens cadastrados nela?"))return;
+    quoteItemsDraft=quoteItemsDraft.filter(it=>number(it.trip_number)!==removedTrip);
+    tripNumbers=tripNumbers.filter(n=>n!==removedTrip).map(n=>n>removedTrip?n-1:n);
+    quoteItemsDraft.forEach(it=>{if(number(it.trip_number)>removedTrip)it.trip_number=number(it.trip_number)-1;});
+    operationDays.forEach(day=>{day.trip_numbers=(day.trip_numbers||[]).filter(n=>Number(n)!==removedTrip).map(n=>Number(n)>removedTrip?Number(n)-1:Number(n));});
+    activeTripNumber=Math.min(removedTrip,Math.max(...tripNumbers));
     renderQuoteItems();
     renderOperationDays();
   });
@@ -805,7 +806,6 @@
     document.getElementById("quoteNotes").value=q.notes||"";
     const cost=q.cost_breakdown||{},access=cost.access||{},route=cost.route_stops||{};
     operationDays=Array.isArray(cost.operation_days)&&cost.operation_days.length?cost.operation_days.map(day=>({activity:day.activity||"Viagem/transporte",activity_detail:day.activity_detail||"",date:day.date||"",time:day.time||"",notes:day.notes||"",trip_numbers:Array.isArray(day.trip_numbers)?day.trip_numbers.map(Number):[]})):[{activity:"Viagem/transporte",activity_detail:"",date:q.planned_date||"",time:"",notes:"",trip_numbers:[]}];
-    renderOperationDays();
     const legacyStop=(address,city)=>{const parts=String(address||"").split(",").map(x=>x.trim());const cityParts=String(city||"").split(" - ");return {street:parts[0]||"",number:parts[1]||"",complement:parts[2]||"",neighborhood:parts[3]||"",city:cityParts[0]||parts[4]||"",state:cityParts[1]||parts[5]||""};};
     routeStops={origins:Array.isArray(route.origins)&&route.origins.length?route.origins.map(x=>({...x})):[legacyStop(q.origin_address,q.origin_city)],destinations:Array.isArray(route.destinations)&&route.destinations.length?route.destinations.map(x=>({...x})):[legacyStop(q.destination_address,q.destination_city)]};
     renderRouteStops();
@@ -837,6 +837,7 @@
     quoteItemsDraft=(q.quote_items||[]).map(it=>{const match=catalogItemsFor(it.category||"").find(x=>x[0]===it.description);return {category:it.category||"Diversos",description:it.description,quantity:number(it.quantity),unit_volume_m3:number(it.unit_volume_m3),trip_number:Math.max(1,number(it.trip_number)||1),source_row:match?.[2]||null};});
     tripNumbers=Array.from({length:Math.max(1,...quoteItemsDraft.map(it=>it.trip_number))},(_,i)=>i+1);
     activeTripNumber=1;
+    renderOperationDays();
     calculateOperationalEstimates(true);renderQuoteItems();updateRouteLink();
     document.getElementById("quoteFormCard").hidden=false;document.getElementById("quoteFormCard").scrollIntoView({behavior:"smooth"});
     message(document.getElementById("quoteFormMessage"),"Edite os campos necessários e salve as alterações.");
