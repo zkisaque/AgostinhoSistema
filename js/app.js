@@ -956,7 +956,7 @@
 
     let pages="";
     if(internal){
-      pages='<main class="internal-page finance-page">'+header+routePrint+schedule+accessPrint+finance+operationalFinance+notes+'</main><main class="internal-page items-page"><div class="items-heading">'+logoHeader+'<div><h1>Relação de itens para separação</h1><p>Orçamento #'+escapeHtml(q.quote_number)+' · '+escapeHtml(q.clients?.name||"")+'</p><p>Data prevista: '+dateBR(q.planned_date)+'</p></div></div><div class="items-summary"><b>Volume total:</b> '+number(q.estimated_volume_m3).toFixed(3)+' m³ <span>·</span> <b>Viagens:</b> '+tripSummary+'</div>'+itemTable+'</main>';
+      pages='<main class="internal-page finance-page">'+header+routePrint+schedule+accessPrint+finance+operationalFinance+notes+'</main><main class="internal-page items-page"><div class="items-heading">'+logoHeader+'<div><h1>Relação de itens para separação</h1><p>Orçamento #'+escapeHtml(q.quote_number)+' · '+escapeHtml(q.clients?.name||"")+'</p><p>Data prevista: '+dateBR(q.planned_date)+'</p></div></div><div class="items-summary"><b>Volume total:</b> '+number(q.estimated_volume_m3).toFixed(3)+' m³ <span>·</span> <b>Resumo por viagem:</b><ul>'+tripSummary+'</ul></div>'+itemTable+'</main>';
     }else{
       const clientTotal='<div class="grand-total"><span>VALOR TOTAL DO ORÇAMENTO</span><strong>'+money(q.total_amount)+'</strong></div>';
       const clientSummary='<section><h3>Resumo da mudança</h3><ul>'+tripSummary+'</ul><p><b>Volume estimado:</b> '+number(q.estimated_volume_m3).toFixed(3)+' m³ · <b>Distância:</b> '+number(q.distance_km).toFixed(1)+' km</p></section>';
