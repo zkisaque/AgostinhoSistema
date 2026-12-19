@@ -288,7 +288,7 @@
   let movesCache = [];
   const money = value => new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(value)||0);
   const number = value => Number(value)||0;
-  const dateBR = value => value ? new Intl.DateTimeFormat("pt-BR").format(new Date(value+"T12:00:00")) : "—";
+  const dateBR = value => { if (!value) return "—"; const raw=String(value).trim(); const parsed=/^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(raw+"T12:00:00") : new Date(raw); return Number.isNaN(parsed.getTime()) ? "—" : new Intl.DateTimeFormat("pt-BR").format(parsed); };
   async function logActivity(action, details = {}, ids = {}) {
     try { await client.from("activity_history").insert({ action, details, client_id:ids.client_id||null, quote_id:ids.quote_id||null, move_id:ids.move_id||null, created_by:currentUser?.id||null }); } catch (_) {}
   }
