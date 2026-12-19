@@ -520,7 +520,7 @@
     const operationalEstimates=calculateOperationalEstimates(false);
     const packQty=id=>number(document.getElementById(id).value);
     const N={
-      organizer:organizers*organizerRate, truck_fuel:fuel, tolls, helpers:helpers*helperRate, car_fuel:carFuel,
+      organizer:Math.floor(organizers)*organizerRate, truck_fuel:fuel, tolls, helpers:Math.floor(helpers)*helperRate, car_fuel:carFuel,
       food:mealsQty*30, freight, other, mantas:operationalEstimates.materials.mantas*0,
       bubble:packQty("packQty1")*packQty("packPrice1"), stretch:packQty("packQty0")*packQty("packPrice0"),
       tape:packQty("packQty5")*packQty("packPrice5"), furniture_cardboard:packQty("extraPackQty6")*packQty("extraPackPrice6"),
@@ -815,6 +815,7 @@
     const packaging=cost.packaging||[];
     const setPackaging=(name,qtyId,priceId)=>{const p=packaging.find(x=>String(x.name||"").toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));if(p){document.getElementById(qtyId).value=number(p.quantity);if(priceId)document.getElementById(priceId).value=number(p.unit_price);}};
     setPackaging("Stretch","packQty0","packPrice0");setPackaging("Plástico-bolha","packQty1","packPrice1");setPackaging("Caixa de papelão","packQty2","packPrice2");setPackaging("Papel-manilha","packQty3","packPrice3");setPackaging("Fita adesiva","packQty5","packPrice5");setPackaging("Papelão para móveis","extraPackQty6","extraPackPrice6");
+     ["packQty0","packQty1","packQty2","packQty3","packQty5","extraPackQty6"].forEach(id=>document.getElementById(id).dataset.userEdited="1");
     quoteItemsDraft=(q.quote_items||[]).map(it=>{const match=catalogItemsFor(it.category||"").find(x=>x[0]===it.description);return {category:it.category||"Diversos",description:it.description,quantity:number(it.quantity),unit_volume_m3:number(it.unit_volume_m3),trip_number:Math.max(1,number(it.trip_number)||1),source_row:match?.[2]||null};});
     tripNumbers=Array.from({length:Math.max(1,...quoteItemsDraft.map(it=>it.trip_number))},(_,i)=>i+1);
     activeTripNumber=1;
