@@ -1025,7 +1025,10 @@ th{background:#eaf2f6;color:#48697d;font-weight:700}tbody tr:last-child td{borde
 @media screen{body{padding:18px;background:#eef2f6}.internal-page,.client-page{max-width:210mm;margin:0 auto 18px;box-shadow:0 3px 18px #17294312}.internal-page{min-height:297mm}.items-page{break-before:page}}`+'</style></head><body>'+pages+'</body></html>';
     try {
       // Registra o evento antes de escrever o documento para não perder o carregamento.
-      w.addEventListener("load",()=>{
+      let printPrepared=false;
+      const prepareAndPrint=()=>{
+        if(printPrepared||w.closed)return;
+        printPrepared=true;
         try {
           w.document.querySelectorAll(".internal-page,.client-page").forEach(page=>{
             const available=page.clientHeight-18;
@@ -1041,7 +1044,10 @@ th{background:#eaf2f6;color:#48697d;font-weight:700}tbody tr:last-child td{borde
           console.error("Falha ao preparar impressão:",error);
           message(document.getElementById("quotesMessage"),"O documento abriu, mas não foi possível iniciar a impressão. Use Ctrl+P na janela do orçamento.","error");
         }
-      },{once:true});
+      };
+      w.addEventListener("load",prepareAndPrint,{once:true});
+      // Alguns navegadores não disparam load de forma consistente em documentos escritos via document.write.
+      w.setTimeout(prepareAndPrint,1400);
       w.document.open();
       w.document.write(html);
       w.document.close();
