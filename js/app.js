@@ -737,6 +737,9 @@
     document.getElementById("extraPackQty19").value="0";
     document.getElementById("extraPackPrice19").value="0";
     quoteItemsDraft=[];
+    tripNumbers=[1];
+    activeTripNumber=1;
+    renderTripTabs();
     refreshItemPresets();
     updateRouteLink();
     renderQuoteItems();
@@ -779,7 +782,9 @@
     const packaging=cost.packaging||[];
     const setPackaging=(name,qtyId,priceId)=>{const p=packaging.find(x=>String(x.name||"").toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"));if(p){document.getElementById(qtyId).value=number(p.quantity);if(priceId)document.getElementById(priceId).value=number(p.unit_price);}};
     setPackaging("Stretch","packQty0","packPrice0");setPackaging("Plástico-bolha","packQty1","packPrice1");setPackaging("Caixa de papelão","packQty2","packPrice2");setPackaging("Papel-manilha","packQty3","packPrice3");setPackaging("Fita adesiva","packQty5","packPrice5");setPackaging("Papelão para móveis","extraPackQty6","extraPackPrice6");
-    quoteItemsDraft=(q.quote_items||[]).map(it=>{const match=catalogItemsFor(it.category||"").find(x=>x[0]===it.description);return {category:it.category||"Diversos",description:it.description,quantity:number(it.quantity),unit_volume_m3:number(it.unit_volume_m3),source_row:match?.[2]||null};});
+    quoteItemsDraft=(q.quote_items||[]).map(it=>{const match=catalogItemsFor(it.category||"").find(x=>x[0]===it.description);return {category:it.category||"Diversos",description:it.description,quantity:number(it.quantity),unit_volume_m3:number(it.unit_volume_m3),trip_number:Math.max(1,number(it.trip_number)||1),source_row:match?.[2]||null};});
+    tripNumbers=Array.from({length:Math.max(1,...quoteItemsDraft.map(it=>it.trip_number))},(_,i)=>i+1);
+    activeTripNumber=1;
     calculateOperationalEstimates(true);renderQuoteItems();updateRouteLink();
     document.getElementById("quoteFormCard").hidden=false;document.getElementById("quoteFormCard").scrollIntoView({behavior:"smooth"});
     message(document.getElementById("quoteFormMessage"),"Edite os campos necessários e salve as alterações.");
@@ -793,7 +798,7 @@
     const quantity=number(document.getElementById("itemQuantity").value);
     const volume=number(document.getElementById("itemVolume").value);
     if(!description||quantity<=0||volume<0) return message(document.getElementById("quoteFormMessage"),"Selecione um item cadastrado e informe quantidade e volume.","error");
-    quoteItemsDraft.push({category,description,quantity,unit_volume_m3:volume,source_row:selectedItem?.[2]||null});
+    quoteItemsDraft.push({category,description,quantity,unit_volume_m3:volume,trip_number:activeTripNumber,source_row:selectedItem?.[2]||null});
     calculateOperationalEstimates(true);
     document.getElementById("itemPreset").value="";
     document.getElementById("itemVolume").value="0";
@@ -805,7 +810,7 @@
   });
   async function loadQuotes() {
     if(!currentUser)return;
-    const {data,error}=await client.from("quotes").select("id,quote_number,client_id,status,move_type,origin_address,origin_city,destination_address,destination_city,planned_date,estimated_volume_m3,total_amount,notes,distance_km,fuel_estimate,cost_breakdown,created_at,clients(name),quote_items(id,description,category,quantity,unit_volume_m3,total_volume_m3)").order("created_at",{ascending:false});
+    const {data,error}=await client.from("quotes").select("id,quote_number,client_id,status,move_type,origin_address,origin_city,destination_address,destination_city,planned_date,estimated_volume_m3,total_amount,notes,distance_km,fuel_estimate,cost_breakdown,created_at,clients(name),quote_items(id,description,category,quantity,unit_volume_m3,total_volume_m3,trip_number)").order("created_at",{ascending:false});
     if(error){message(document.getElementById("quotesMessage"),"Não foi possível carregar os orçamentos. Confira as permissões.","error");return;}
     quotesCache=data||[];
     const term=(document.getElementById("quoteSearch").value||"").trim().toLocaleLowerCase("pt-BR");
@@ -837,7 +842,7 @@
       }
       const oldItems=originalQuote?.quote_items||[];
       if(quoteItemsDraft.length){
-        const rows=quoteItemsDraft.map(it=>({quote_id:quoteId,description:it.description,category:it.category,quantity:it.quantity,unit_volume_m3:it.unit_volume_m3}));
+        const rows=quoteItemsDraft.map(it=>({quote_id:quoteId,description:it.description,category:it.category,quantity:it.quantity,unit_volume_m3:it.unit_volume_m3,trip_number:it.trip_number||1}));
         const result=await client.from("quote_items").insert(rows);
         if(result.error)throw result.error;
       }
