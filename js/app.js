@@ -240,10 +240,15 @@
     }
     if (deleteId) {
       const item = clients.find(row => row.id === deleteId);
-      if (!item || !window.confirm('Excluir o cadastro de "' + item.name + '"?')) return;
+      if (!item || !window.confirm('Excluir o cadastro de "' + item.name + '"? O histórico de atividades desse cliente também será removido.')) return;
       const { error } = await client.from("clients").delete().eq("id", deleteId);
-      if (error) return message(clientsMessage, "Não foi possível excluir. Verifique se há orçamentos vinculados.", "error");
-      await logActivity("Cliente excluído",{}, {client_id:deleteId});
+      if (error) {
+        console.error("Erro ao excluir cliente:", error);
+        if (error.code === "23503") {
+          return message(clientsMessage, "Este cliente possui orçamento(s) vinculado(s). Para preservar os dados, remova ou transfira os orçamentos antes de excluir o cadastro.", "error");
+        }
+        return message(clientsMessage, "Não foi possível excluir o cliente. " + (error.message || "Tente novamente."), "error");
+      }
       message(clientsMessage, "Cliente excluído.", "success");
       await loadClients();
     }
