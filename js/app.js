@@ -668,6 +668,7 @@
     tripNumbers.push(next);
     activeTripNumber=next;
     renderQuoteItems();
+    renderOperationDays();
   });
   document.getElementById("removeTripButton").addEventListener("click",()=>{
     if(tripNumbers.length<=1)return;
@@ -676,7 +677,9 @@
     tripNumbers=tripNumbers.filter(n=>n!==activeTripNumber).map(n=>n>activeTripNumber?n-1:n);
     quoteItemsDraft.forEach(it=>{if(number(it.trip_number)>activeTripNumber)it.trip_number=number(it.trip_number)-1;});
     activeTripNumber=Math.min(activeTripNumber,Math.max(...tripNumbers));
+    operationDays.forEach(day=>{day.trip_numbers=(day.trip_numbers||[]).filter(n=>Number(n)!==activeTripNumber).map(n=>Number(n)>activeTripNumber?Number(n)-1:Number(n));});
     renderQuoteItems();
+    renderOperationDays();
   });
   const autoEstimateInputs=["helperCountQuote","organizerCountQuote","packQty0","packQty1","packQty2","packQty3","packQty5","extraPackQty6"];
    const costInputs=["quoteDistance","carDistanceKm","carFuelEfficiency","carFuelPrice","mountCostQuote","helperCountQuote","helperRateQuote","organizerCountQuote","organizerRateQuote","driverMealCost","tollCost","freightCost","otherCost","profitValue",... [0,1,2,3,5].flatMap(i=>["packQty"+i,"packPrice"+i]),...["extraPackQty0","extraPackPrice0","extraPackQty1","extraPackPrice1","extraPackQty2","extraPackPrice2","extraPackQty3","extraPackPrice3","extraPackQty4","extraPackPrice4","extraPackQty5","extraPackPrice5","extraPackQty6","extraPackPrice6","extraPackQty7","extraPackPrice7","extraPackQty8","extraPackPrice8","extraPackQty9","extraPackPrice9","extraPackQty10","extraPackPrice10","extraPackQty11","extraPackPrice11","extraPackQty12","extraPackPrice12","extraPackQty13","extraPackPrice13","extraPackQty14","extraPackPrice14","extraPackQty15","extraPackPrice15","extraPackQty16","extraPackPrice16","extraPackQty17","extraPackPrice17","extraPackQty18","extraPackPrice18","extraPackQty19","extraPackPrice19"],...["rateCash","rateDebit","rateCredit","rateCardGeneral","rate3x","rate6xFree","rate6xExtra","rate12xExtra"]];
@@ -939,8 +942,11 @@
       const time=day.time?" · "+escapeHtml(day.time):"";
       const activity=escapeHtml(day.activity||"Atividade não definida");
       const detail=day.activity_detail?" — "+escapeHtml(day.activity_detail):"";
+      const linked=(day.trip_numbers||[]).map(Number);
+      const linkedInfo=linked.map(n=>{const part=items.filter(it=>Number(it.trip_number)===n);const qty=part.reduce((sum,it)=>sum+number(it.quantity),0);const vol=part.reduce((sum,it)=>sum+number(it.total_volume_m3??(number(it.quantity)*number(it.unit_volume_m3))),0);return 'Viagem '+n+': '+qty+' item(ns) · '+vol.toFixed(3)+' m³';}).join(' | ');
+      const tripLine=linkedInfo?'<div><b>Cubagem vinculada:</b> '+escapeHtml(linkedInfo)+'</div>':"";
       const notes=internal&&day.notes?'<div class="day-notes">'+escapeHtml(day.notes)+'</div>':"";
-      return '<li><b>Dia '+(index+1)+' · '+date+time+'</b><div>'+activity+detail+'</div>'+notes+'</li>';
+      return '<li><b>Dia '+(index+1)+' · '+date+time+'</b><div>'+activity+detail+'</div>'+tripLine+notes+'</li>';
     }).join("");
     const schedule=operationDays?'<section><h3>Programação da operação</h3><ol class="schedule">'+operationDays+'</ol></section>':"";
     const tripSummary=Array.from(new Set(items.map(i=>Math.max(1,number(i.trip_number)||1)))).sort((a,b)=>a-b).map(n=>{
@@ -988,7 +994,11 @@
         return '<article class="origin-card"><h4>Origem '+(index+1)+'</h4><p class="origin-address">'+escapeHtml(formatStop(stop))+'</p><p class="origin-access"><b>Acesso:</b> '+accessLabel(access.origin_floor,access.origin_elevator!==false)+'</p><ul>'+itemList+'</ul></article>';
       }).join("");
       const destinationList=destinations.map((stop,index)=>'<p><b>Destino '+(index+1)+':</b> '+escapeHtml(formatStop(stop))+' <span class="muted">· '+accessLabel(access.destination_floor,access.destination_elevator!==false)+'</span></p>').join("");
-      const dayCards=(cost.operation_days||[]).map((day,index)=>'<li><b>Dia '+(index+1)+' — '+dateBR(day.date||q.planned_date)+'</b>: '+escapeHtml(day.activity||"Atividade a definir")+(day.activity_detail?' — '+escapeHtml(day.activity_detail):"")+(day.time?' · '+escapeHtml(day.time):"")+'</li>').join("");
+      const dayCards=(cost.operation_days||[]).map((day,index)=>{
+        const linked=(day.trip_numbers||[]).map(Number);
+        const linkedInfo=linked.map(n=>{const part=items.filter(it=>Number(it.trip_number)===n);const qty=part.reduce((sum,it)=>sum+number(it.quantity),0);const vol=part.reduce((sum,it)=>sum+number(it.total_volume_m3??(number(it.quantity)*number(it.unit_volume_m3))),0);return 'Viagem '+n+': '+qty+' item(ns) · '+vol.toFixed(3)+' m³';}).join(' | ');
+        return '<li><b>Dia '+(index+1)+' — '+dateBR(day.date||q.planned_date)+'</b>: '+escapeHtml(day.activity||"Atividade a definir")+(day.activity_detail?' — '+escapeHtml(day.activity_detail):"")+(day.time?' · '+escapeHtml(day.time):"")+(linkedInfo?' <br><b>Viagens e cubagem:</b> '+escapeHtml(linkedInfo):"")+'</li>';
+      }).join("");
       const scheduleSection='<section class="proposal-section"><h2>CRONOGRAMA, MATERIAIS E ESCOPO</h2><div class="scope-grid"><div class="scope-block"><b>Cronograma da operação</b><ol>'+ (dayCards||'<li>Data prevista: '+dateBR(q.planned_date)+'</li>') +'</ol></div><div class="scope-block"><b>Encaixotamento completo</b><p>Encaixotamento dos pertences conforme o escopo e as informações fornecidas pelo cliente.</p></div><div class="scope-block"><b>Embalagem dos móveis e eletrodomésticos</b><p>Proteção dos bens com materiais adequados para manuseio e transporte.</p></div><div class="scope-block"><b>Acessos e salvaguarda patrimonial</b><p>Execução considerando os acessos informados, com cuidado no manuseio, proteção e transporte dos bens.</p></div></div></section>';
       const paymentNames=(cost.payment_options||[]).filter(p=>/^(À vista|Débito|Crédito à vista|3x|6x|12x)/i.test(p.method||"")).map(p=>escapeHtml(String(p.method||"").replace(/\s*\([^)]*\)/g,"")));
       const paymentText=paymentNames.length?[...new Set(paymentNames)].join(" · "):"Condições conforme combinado com o cliente.";
