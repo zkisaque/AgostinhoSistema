@@ -146,3 +146,15 @@
 .trip-tab-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .trip-tab-actions button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:620px){.trip-tabs-toolbar{align-items:stretch}.trip-tab{flex:1;min-width:125px}.trip-tab-actions{width:100%}.trip-tab-actions button{flex:1}}
+
+.operation-days-list{display:grid;gap:12px;margin:14px 0}
+.operation-day-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.operation-day-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.operation-day-heading strong{color:var(--ink);font-size:14px}
+.operation-day-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.operation-day-fields label{display:grid;gap:6px;color:var(--muted);font-size:11px;font-weight:600}
+.operation-day-fields input,.operation-day-fields select,.operation-day-fields textarea{width:100%;min-width:0;border:1px solid #dfe5ed;border-radius:8px;padding:10px;background:#fff;color:var(--ink);font:13px "DM Sans",sans-serif}
+.operation-day-notes{grid-column:1/-1}
+#addOperationDayButton{margin-top:4px}
+@media(max-width:700px){.operation-day-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.operation-day-fields{grid-template-columns:1fr}.operation-day-notes{grid-column:auto}}
